@@ -24,6 +24,12 @@ Real reports and photos go in `data/`, which is gitignored. This repo holds only
 `system` is one of `SYSTEMS`, `flag` is one of `FLAGS`; `value` is text for non-numeric findings.
 
 ## Who builds what
-- Aryan: 3D scene and all UI
-- T3 (Astra): report extraction and per-test explanations
-- Karthik: data format, sample report, doctor questions, WebGL fallback, single-file build, tests, integration
+- Claude: 3D scene, UI, doctor questions, WebGL fallback, single-file build, tests, integration
+- T3 (Astra): report extraction, per-test explanations, wording review
+- Karthik: approves each phase, runs the real report locally
+
+## Run it
+```
+npm install
+npm run dev
+```

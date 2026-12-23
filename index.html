@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Body Atlas</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <div class="app">
+    <header>
+      <button id="case-file" class="case-file" type="button" aria-haspopup="dialog">
+        <img src="/src/assets/avatar.svg" width="56" height="56" alt="">
+        <span><strong id="patient-name"></strong><small>Open case file</small></span>
+      </button>
+      <h1>Body Atlas</h1>
+    </header>
+
+    <nav id="systems" aria-label="Body systems"></nav>
+
+    <main id="stage" aria-label="Anatomy">
+      <p>The 3D body goes here</p>
+      <small>Illustrative anatomy. Not a scan of you.</small>
+    </main>
+
+    <section id="report" aria-labelledby="report-title" tabindex="0">
+      <h2 id="report-title"></h2>
+      <p id="report-summary"></p>
+      <ul id="results"></ul>
+    </section>
+
+    <footer>Not medical advice. Check every result with a clinician.</footer>
+  </div>
+
+  <dialog id="case-dialog" aria-labelledby="case-title">
+    <h2 id="case-title">Case file</h2>
+    <dl id="case-details"></dl>
+    <form method="dialog"><button>Close</button></form>
+  </dialog>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>
