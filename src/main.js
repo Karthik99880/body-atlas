@@ -4,6 +4,7 @@ import { SYSTEMS, validateReport } from './data/schema.js';
 import {
   formatDate, isOutside, printed, priorities, questionFor, rangeMarker, search, trend,
 } from './results.js';
+import { createScene } from './scene/scene.js';
 
 const FLAG_LABELS = {
   low: 'Below range',
@@ -27,6 +28,7 @@ const EXPLANATION_PARTS = [
 ];
 
 let current = 'all';
+let body = null;
 
 const $ = (id) => document.getElementById(id);
 
@@ -165,6 +167,7 @@ function showSystem(system) {
   if (doctor) renderDoctor();
   else renderResults();
   $('report').scrollTop = 0;
+  body?.select(system);
   for (const button of $('systems').children) {
     button.setAttribute('aria-pressed', button.dataset.system === system);
   }
@@ -193,6 +196,27 @@ function buildCaseFile() {
   $('case-file').onclick = () => $('case-dialog').showModal();
 }
 
+function showOrganName(name, event) {
+  const label = $('organ-name');
+  label.hidden = !name;
+  if (!name) return;
+  const box = $('stage').getBoundingClientRect();
+  label.textContent = name;
+  label.style.left = `${event.clientX - box.left}px`;
+  label.style.top = `${event.clientY - box.top}px`;
+}
+
+function buildBody() {
+  try {
+    body = createScene($('stage'), { onPick: showSystem, onHover: showOrganName });
+    body.select(current);
+    $('stage-status').hidden = true;
+  } catch (error) {
+    console.error(error);
+    $('stage-status').textContent = 'The 3D body can\'t be shown on this device. Your results still work.';
+  }
+}
+
 const errors = validateReport(report);
 if (errors.length) {
   $('report-title').textContent = 'This report could not be loaded';
@@ -204,4 +228,5 @@ if (errors.length) {
   $('search').oninput = renderResults;
   $('filter').onchange = renderResults;
   showSystem('all');
+  setTimeout(buildBody, 50);
 }

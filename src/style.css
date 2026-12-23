@@ -70,7 +70,18 @@ nav button[aria-pressed='true'] { background: var(--panel); border-color: var(--
   place-items: center;
   background: radial-gradient(circle at 50% 45%, #123a66, var(--bg) 70%);
 }
+#stage { overflow: hidden; }
+#stage canvas { position: absolute; inset: 0; }
 #stage small { position: absolute; bottom: 12px; }
+#organ-name {
+  position: absolute;
+  padding: 2px 10px;
+  border-radius: 4px;
+  background: var(--panel);
+  border: 1px solid var(--cyan);
+  transform: translate(14px, -120%);
+  pointer-events: none;
+}
 
 #report { grid-area: report; overflow: auto; padding: 20px; background: var(--panel); border-left: 1px solid var(--line); }
 #report h2 { font-size: 1.4rem; }
