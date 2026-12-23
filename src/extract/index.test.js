@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync, spawnSync } from 'node:child_process';
-import { extractReport } from './index.js';
+import { amend, extractReport, readLine } from './index.js';
+import { pdfText } from '../../scripts/pdf-text.js';
 import explanations from '../content/explanations.json' with { type: 'json' };
 import sampleReport from '../data/sample-report.json' with { type: 'json' };
 import { FLAGS, validateExplanations, validateReport } from '../data/schema.js';
@@ -25,7 +25,7 @@ Glucose | Nil | | Nil | Normal`
 ];
 
 test('sample report explanations validate against every result and flag', () => {
-  assert.equal(Object.keys(explanations).length, 50);
+  assert.equal(Object.keys(explanations).length, 93);
   assert.deepEqual(validateExplanations(explanations, sampleReport.results), []);
   for (const flag of FLAGS) {
     for (const entry of Object.values(explanations)) {
@@ -184,12 +184,76 @@ HbA1c 5.3 % 4.0-5.6 ${date} Normal`]);
   assert.equal(read('31-Feb-2026').report.patient.reportDate, null);
 });
 
-test('reads the made-up PDF rows in the right order', { skip: spawnSync('python', ['-c', 'import pymupdf']).status !== 0 }, () => {
-  const read = (name) => extractReport(JSON.parse(execFileSync('python', ['scripts/pdf_text.py', `samples/${name}.pdf`], { encoding: 'utf8' }))).report;
-  assert.equal(read('1-clean-text').results.length, 50);
-  const { patient, results } = read('2-messy-text');
+test('reads the made-up PDF rows in the right order', async () => {
+  const read = async (name) => extractReport(await pdfText(`samples/${name}.pdf`));
+  const clean = await read('1-clean-text');
+  assert.equal(clean.report.results.length, 50);
+  assert.equal(clean.unreadable.filter((item) => item.likely).length, 0);
+  const { report: { patient, results }, sources } = await read('2-messy-text');
   assert.equal(patient.reportDate, '2026-11-14');
+  assert.equal(patient.displayName, 'Sample Patient B');
   assert.equal(results.length, 21);
+  assert.equal(sources.length, 21);
   assert.equal(results.find((r) => r.id === 'fbs').valueText, '148');
   assert.equal(results.find((r) => r.id === 'hba1c').history[0].valueText, '7.9');
+});
+
+test('no test name can mean two tests in the same part of a report', () => {
+  const seen = new Map();
+  for (const [id, { aliases }] of Object.entries(explanations)) {
+    for (const alias of aliases) {
+      const name = `${id.startsWith('urine_') ? 'urine' : 'blood'} ${alias.toLowerCase()}`;
+      assert.ok(!seen.has(name) || seen.get(name) === id, `${name}: ${seen.get(name)} and ${id}`);
+      seen.set(name, id);
+    }
+  }
+});
+
+test('reads other common lab layouts', () => {
+  const read = (text, panel) => {
+    const r = readLine(text, { panel });
+    return r && [r.id, r.valueText, r.unit, r.range?.text ?? null, r.flag];
+  };
+  const cases = [
+    ['Haemoglobin 13.2 13.0 - 17.0 g/dL', null, ['hb', '13.2', 'g/dL', '13.0 - 17.0', 'normal']],
+    ['Haemoglobin\tL 11.2\tg/dL\t13-17', null, ['hb', '11.2', 'g/dL', '13-17', 'low']],
+    ['Haemoglobin 11.2L g/dL 13-17', null, ['hb', '11.2', 'g/dL', '13-17', 'low']],
+    ['HbA1c (HPLC)\t5.9\t%\t4.0-5.6\tH', null, ['hba1c', '5.9', '%', '4.0-5.6', 'high']],
+    ['ESR 28 mm/hr 0-20', null, ['esr', '28', 'mm/hr', '0-20', 'high']],
+    ['Ferritin 9 ng/mL 15-150', null, ['ferritin', '9', 'ng/mL', '15-150', 'low']],
+    ['INR 1.0 0.8-1.2', null, ['inr', '1.0', null, '0.8-1.2', 'normal']],
+    ['GGT 40 U/L Up to 40', null, ['ggt', '40', 'U/L', 'Up to 40', 'normal']],
+    ['LDL cholesterol 100 mg/dL Desirable: <100', null, ['ldl', '100', 'mg/dL', 'Desirable: <100', 'high']],
+    ['Appearance\tClear\tClear', 'Urine routine', ['urine_appearance', 'Clear', null, 'Clear', 'normal']],
+    ['Blood Nil Nil', 'Urine routine', ['urine_blood', 'Nil', null, 'Nil', 'normal']],
+    ['Neutrophils 4.2 10^3/µL 2-7', null, null],
+    ['Bilirubin (Direct) 0.2 mg/dL 0-0.3', null, ['dbil', '0.2', 'mg/dL', '0-0.3', 'normal']],
+  ];
+  for (const [text, panel, expected] of cases) assert.deepEqual(read(text, panel), expected, text);
+});
+
+test('works out the flag again when a value or range is corrected', () => {
+  const result = readLine('Haemoglobin 112 g/dL 13-17 H');
+  assert.equal(result.flag, 'high');
+  const fields = { valueText: '11.2', unit: 'g/dL', range: '13-17' };
+  assert.deepEqual([amend(result, fields).value, amend(result, fields).flag], [11.2, 'low']);
+  assert.equal(amend(result, { ...fields, valueText: '1l.2' }), null);
+  assert.equal(amend(result, { ...fields, range: '17-13' }), null);
+});
+
+test('limits, contradicting flags and mixed names are never glossed over', () => {
+  const flag = (text) => readLine(text).flag;
+  assert.equal(flag('CRP <=5 mg/L <5'), 'unclassified');
+  assert.equal(flag('CRP <5 mg/L <5'), 'normal');
+  assert.equal(flag('CRP >5 mg/L 0-5'), 'high');
+  assert.equal(flag('HDL cholesterol >40 mg/dL >40'), 'normal');
+  const { sources, names } = extractReport(['Patient: Alice\nHaemoglobin 9.8 g/dL 12-15 N', 'Patient: Bob\nMCV 90 fL 83-101 N']);
+  assert.deepEqual(sources.map((s) => s.clash), ['low', null]);
+  assert.deepEqual(names, ['Alice', 'Bob']);
+  assert.equal(extractReport(['HBsAg Reactive ??']).unreadable[0].likely, true);
+});
+
+test('separates likely missed results from other text', () => {
+  const { unreadable } = extractReport(['12 Example Road\nHaemoglobin ?? 11 g/dL\nLipoprotein(a) 22 mg/dL 0-30\nThank you']);
+  assert.deepEqual(unreadable.map((item) => item.likely), [false, true, true, false]);
 });
