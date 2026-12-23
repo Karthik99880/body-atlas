@@ -220,3 +220,104 @@ dt { color: var(--muted); }
 #doctor li { margin: 10px 0; }
 #doctor ol, #doctor ul { padding-left: 22px; }
 .empty { padding: 16px 0; color: var(--muted); }
+
+#files { display: flex; gap: 8px; }
+#timeline { padding-bottom: 14px; margin-bottom: 16px; border-bottom: 1px solid var(--line); }
+#timeline output { font-weight: 600; }
+#timeline div { display: flex; justify-content: space-between; }
+input[type='range'] { width: 100%; accent-color: var(--cyan); }
+input[type='checkbox'] { accent-color: var(--cyan); }
+
+#changes h3 { margin: 20px 0 4px; font-size: 1rem; }
+#changes ul { list-style: none; padding: 0; }
+#changes li { border-top: 1px solid var(--line); }
+#changes button { display: grid; width: 100%; padding: 10px 0; border: 0; text-align: left; }
+#changes button:hover strong { color: var(--cyan); }
+#changes > p { margin-top: 16px; color: var(--muted); }
+
+#notes, #review input:not([type='checkbox']) {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+}
+#notes { resize: vertical; margin: 4px 0 12px; }
+
+#busy progress { display: block; width: 100%; margin: 14px 0; accent-color: var(--cyan); }
+#message form { display: flex; gap: 8px; justify-content: flex-end; margin-top: 18px; }
+#drop {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  display: grid;
+  place-items: center;
+  font-size: 1.5rem;
+  background: rgb(7 20 40 / 0.92);
+  outline: 3px solid var(--cyan);
+  outline-offset: -12px;
+  pointer-events: none;
+}
+
+#review { width: min(860px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 24px 24px 0; }
+#review ul { list-style: none; padding: 0; }
+#review h3 { margin: 28px 0 0; }
+#review label { color: var(--muted); font-size: 0.85rem; }
+#review > .check-fields { margin: 16px 0 20px; }
+.check { padding: 16px 0; border-top: 1px solid var(--line); }
+.check-name { display: flex; justify-content: space-between; gap: 12px; }
+.broken .flag { color: var(--amber); }
+.strip { display: flex; flex-wrap: wrap; gap: 2px 28px; margin: 8px 0; padding: 2px 6px; border-radius: 4px; background: #fff; }
+.strip span { flex: none; height: 36px; max-width: 100%; background-repeat: no-repeat; }
+.check-fields { display: flex; flex-wrap: wrap; align-items: end; gap: 10px; }
+.check-fields > label, .check-fields > input { flex: 1 1 120px; }
+.check-fields > .tick { flex: none; display: flex; align-items: center; gap: 8px; padding: 9px 0; color: var(--text); }
+.tick input { width: 20px; height: 20px; margin: 0; }
+#review-warnings:not([hidden]) { list-style: disc; padding: 12px 12px 12px 28px; margin-bottom: 16px; border: 1px solid var(--amber); border-radius: 6px; }
+#review select { display: block; margin: 4px 0 8px; font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 8px; }
+#review label.unsure { display: block; margin-top: 10px; color: var(--amber); }
+.past { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 8px; }
+.past button { flex: none; padding: 4px 10px; font-size: 0.85rem; }
+.unsure { color: var(--amber); }
+#review-others { max-height: 200px; overflow: auto; color: var(--muted); font-size: 0.85rem; }
+#review-others-box { margin: 20px 0; }
+#review-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 0 -24px;
+  padding: 14px 24px;
+  background: var(--panel);
+  border-top: 1px solid var(--line);
+}
+#review-state { flex: 1 1 200px; }
+
+#summary { display: none; }
+
+@media (max-width: 560px) {
+  header { flex-wrap: wrap; gap: 10px; }
+  #files { width: 100%; }
+  #files button { flex: 1; }
+  #review { padding: 16px 16px 0; }
+  #review-actions { margin: 0 -16px; padding: 12px 16px; }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  :root { color-scheme: light; font-size: 10.5pt; }
+  body { background: #fff; color: #000; }
+  .app, dialog, #drop { display: none !important; }
+  #summary { display: block; }
+  #summary h1 { font-size: 1.6rem; }
+  #summary h2 { font-size: 1.1rem; margin: 12px 0 2px; }
+  #summary table { width: 100%; margin: 10px 0; border-collapse: collapse; }
+  #summary th, #summary td { padding: 3px 8px 3px 0; text-align: left; border-bottom: 1px solid #bbb; }
+  #summary ul { padding-left: 18px; }
+  #summary footer { margin-top: 14px; padding: 6px 0 0; color: #444; border-color: #bbb; }
+}

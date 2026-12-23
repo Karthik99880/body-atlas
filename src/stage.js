@@ -3,8 +3,8 @@ import { SYSTEMS } from './data/schema.js';
 import { createFlat } from './scene/flat.js';
 import { createScene } from './scene/scene.js';
 
-export function createStage({ onSelect, tagsFor, storyFor, tests }) {
-  const stops = [...SYSTEMS.filter((system) => tests(system)), 'doctor'];
+export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
+  const stopList = () => [...SYSTEMS.filter((system) => tests(system)), 'doctor'];
   const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
   let body = null;
   let current = 'all';
@@ -72,7 +72,7 @@ export function createStage({ onSelect, tagsFor, storyFor, tests }) {
     const narrow = $('view').clientWidth < 560;
     const items = !exploring || current === 'doctor' ? []
       : overview
-        ? SYSTEMS.filter(tests).map((system) => ({ system, title: titleOf(system), onclick: () => onSelect(system) }))
+        ? SYSTEMS.filter(tests).map((system) => ({ system, title: titleOf(system), outside: outside(system), onclick: () => onSelect(system) }))
         : tagsFor(current).slice(0, narrow ? 4 : 6).map((tag) => ({ ...tag, system: current }));
     if (overview && body) items.sort((a, b) => body.anchor(a.system).y - body.anchor(b.system).y);
     tags = items.map(({ system, title, value, outside, onclick }, i) => {
@@ -106,6 +106,7 @@ export function createStage({ onSelect, tagsFor, storyFor, tests }) {
     $('isolate').disabled = !organ || body?.flat;
     pressed($('isolate'), isolated);
     $('reset').disabled = Boolean(body?.flat);
+    const stops = stopList();
     const stop = stops.indexOf(system);
     if (touring && stop < 0) touring = false;
     $('tour').hidden = !touring;
@@ -122,11 +123,12 @@ export function createStage({ onSelect, tagsFor, storyFor, tests }) {
   }
 
   const go = (step) => {
+    const stops = stopList();
     const next = stops[stops.indexOf(current) + step];
     if (next) onSelect(next);
     else endTour();
   };
-  const startTour = () => { touring = true; onSelect(stops[0]); $('tour-next').focus(); };
+  const startTour = () => { touring = true; onSelect(stopList()[0]); $('tour-next').focus(); };
   function endTour() { touring = false; exploring = true; onSelect('all'); $('start').focus(); }
 
   function setCalm(on) {

@@ -28,7 +28,7 @@ export function rangeMarker(r) {
 export function trend(r) {
   const points = [...(r.history ?? []), { date: r.date, value: r.value, valueText: r.valueText, op: r.op }]
     .filter((p) => typeof p.value === 'number')
-    .sort((a, b) => a.date.localeCompare(b.date));
+    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
   return points.length > 1 && typeof r.value === 'number' ? points : null;
 }
 

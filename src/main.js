@@ -1,4 +1,4 @@
-import report from '#report';
+import firstReport from '#report';
 import portrait from '#portrait';
 import explanations from './content/explanations.json';
 import narration from './content/narration.json';
@@ -8,14 +8,11 @@ import {
 } from './results.js';
 import { $, el, svg, titleOf } from './dom.js';
 import { createStage } from './stage.js';
-
-const FLAG_LABELS = {
-  low: 'Below range',
-  normal: 'In range',
-  high: 'Above range',
-  abnormal: 'Abnormal',
-  unclassified: 'Unclassified',
-};
+import { extractReport } from './extract/index.js';
+import { closeOcr, readFile } from './reader/index.js';
+import { addReport, changesOf, openSaved, saved, viewOf } from './reports.js';
+import { FLAG_LABELS, reviewReport } from './review.js';
+import { fillSummary, GENERAL_QUESTIONS } from './summary.js';
 
 const EXPLANATION_PARTS = [
   ['measures', 'What it measures'],
@@ -30,6 +27,11 @@ const EXPLANATION_PARTS = [
   ['clinician', 'When to speak to a clinician'],
 ];
 
+let reports = [firstReport];
+let report = firstReport;
+let shownAt = 0;
+let example = import.meta.env.MODE !== 'private';
+let unsaved = false;
 let current = 'all';
 let stage = null;
 
@@ -129,15 +131,39 @@ function renderDoctor() {
   const outside = priorities(report.results);
   const unclassified = report.results.filter((r) => r.flag === 'unclassified');
   $('report-summary').textContent = `${outside.length + unclassified.length} results to ask about`;
-  $('doctor').replaceChildren(
+  $('doctor-list').replaceChildren(
     el('p', {}, 'Ordered by distance from the lab range. That is not the same as medical importance, so ask your doctor what matters most.'),
     el('ol', {}, ...[...outside, ...unclassified].map((r) => el('li', {}, questionFor(r)))),
     el('h3', {}, 'General questions'),
-    el('ul', {},
-      el('li', {}, 'Could any of these results be linked to each other?'),
-      el('li', {}, 'Should my personal targets differ from the lab ranges?'),
-      el('li', {}, 'Could my medicines, supplements or recent illness have affected these results?'),
-      el('li', {}, 'Which tests should I repeat, and when?')));
+    el('ul', {}, ...GENERAL_QUESTIONS.map((text) => el('li', {}, text))));
+}
+
+const CHANGE_GROUPS = [
+  ['left', 'Now outside the lab range'],
+  ['returned', 'Now back in range'],
+  ['outside', 'Outside the range both times'],
+  ['other', 'Other changes'],
+  ['units', 'Not compared, because the units differ'],
+  ['unmatched', 'Not in your earlier reports'],
+];
+
+function renderChanges() {
+  const groups = changesOf(reports, shownAt);
+  const compared = groups.left.length + groups.returned.length + groups.outside.length + groups.other.length;
+  const first = shownAt === 0;
+  if (first) groups.unmatched = [];
+  groups.unmatched.sort((a, b) => isOutside(b.now) - isOutside(a.now));
+  $('report-summary').textContent = first ? 'This is your earliest report. Move the date slider to a later one to compare.'
+    : `${compared} changed or still outside, ${groups.unmatched.length} new, the rest unchanged`;
+  const row = ({ now, before }) => el('li', {},
+    el('button', { type: 'button', onclick: () => { showSystem(now.system); openResult(now.id); } },
+      el('strong', {}, now.name),
+      before ? el('span', {}, `${printed(before)} on ${formatDate(before.date)}`) : '',
+      el('span', {}, `${printed(now)} on ${formatDate(now.date)}`),
+      el('small', {}, FLAG_LABELS[now.flag])));
+  $('changes').replaceChildren(
+    ...CHANGE_GROUPS.flatMap(([key, title]) => (groups[key].length ? [el('h3', {}, title), el('ul', {}, ...groups[key].map(row))] : [])),
+    compared ? el('p', {}, 'Labs can use different methods and ranges, so a small change may not mean anything. Ask your doctor about it.') : '');
 }
 
 const storyFor = (system) => {
@@ -166,9 +192,9 @@ function buildWelcome() {
   const outside = report.results.filter(isOutside).length;
   const inside = report.results.filter((r) => r.flag === 'normal').length;
   const counts = { 'In range': inside, 'Outside range': outside, Unclassified: report.results.length - inside - outside };
-  for (const [label, count] of Object.entries(counts)) {
-    $('counts').append(el('div', {}, el('dt', {}, label), el('dd', {}, String(count))));
-  }
+  $('counts').replaceChildren(...Object.entries(counts).map(([label, count]) =>
+    el('div', {}, el('dt', {}, label), el('dd', {}, String(count)))));
+  $('made-up').hidden = !example;
   $('intro').textContent = narration.intro;
 }
 
@@ -179,10 +205,13 @@ function showSystem(system) {
   }
   current = system;
   const doctor = system === 'doctor';
+  const changes = system === 'changes';
   $('report-title').textContent = titleOf(system);
-  for (const id of ['controls', 'results', 'linked']) $(id).hidden = doctor;
+  for (const id of ['controls', 'results', 'linked']) $(id).hidden = doctor || changes;
   $('doctor').hidden = !doctor;
+  $('changes').hidden = !changes;
   if (doctor) renderDoctor();
+  else if (changes) renderChanges();
   else renderResults();
   $('report').scrollTop = 0;
   $('story').hidden = !SYSTEMS.includes(system);
@@ -194,11 +223,12 @@ function showSystem(system) {
 }
 
 function buildMenu() {
-  for (const system of ['all', ...SYSTEMS, 'doctor']) {
+  $('systems').replaceChildren();
+  for (const system of ['all', ...SYSTEMS, ...(reports.length > 1 ? ['changes'] : []), 'doctor']) {
     const results = resultsFor(system);
     const outside = results.filter(isOutside).length;
     const count = `${results.length} ${results.length === 1 ? 'test' : 'tests'}`;
-    const note = system === 'doctor' ? 'Priorities and questions' : outside ? `${count}, ${outside} outside` : count;
+    const note = system === 'doctor' ? 'Priorities and questions' : system === 'changes' ? 'Between your reports' : outside ? `${count}, ${outside} outside` : count;
     const button = el('button', { type: 'button', onclick: () => showSystem(system) },
       el('span', {}, titleOf(system)), el('small', {}, note));
     button.dataset.system = system;
@@ -212,24 +242,159 @@ function buildCaseFile() {
   $('portrait').src = portrait;
   $('case-portrait').src = portrait;
   const details = { Name: displayName || 'Not given', 'Report date': reportDate ? formatDate(reportDate) : 'Not clear in the report', Pages: pages, Results: report.results.length };
-  for (const [label, text] of Object.entries(details)) {
-    $('case-details').append(el('dt', {}, label), el('dd', {}, String(text)));
-  }
-  $('case-file').onclick = () => $('case-dialog').showModal();
+  $('case-details').replaceChildren(...Object.entries(details).flatMap(([label, text]) => [el('dt', {}, label), el('dd', {}, String(text))]));
 }
 
-const errors = validateReport(report);
+function buildTimeline(index) {
+  $('timeline').hidden = reports.length < 2;
+  $('when').max = reports.length - 1;
+  $('when').value = index;
+  const date = (i) => formatDate(reports[i].patient.reportDate);
+  if (reports.length < 2) return;
+  $('when-date').textContent = date(index);
+  $('when').setAttribute('aria-valuetext', date(index));
+  $('when-first').textContent = date(0);
+  $('when-last').textContent = date(reports.length - 1);
+}
+
+function showReport(index) {
+  shownAt = index;
+  report = viewOf(reports, index);
+  $('notes').value = report.notes ?? '';
+  buildMenu();
+  buildCaseFile();
+  buildTimeline(index);
+  buildWelcome();
+  $('save').hidden = example;
+  showSystem(current === 'changes' && reports.length < 2 ? 'all' : current);
+}
+
+function say(title, text, canContinue = false) {
+  $('message-title').textContent = title;
+  $('message-text').textContent = text;
+  $('message-yes').hidden = !canContinue;
+  $('message-no').textContent = canContinue ? 'Leave it out' : 'Close';
+  const dialog = $('message');
+  dialog.returnValue = '';
+  dialog.showModal();
+  return new Promise((done) => { dialog.onclose = () => done(dialog.returnValue === 'yes'); });
+}
+
+async function readOne(file) {
+  let stopped = false;
+  $('busy-text').textContent = `Opening ${file.name}`;
+  $('busy-bar').value = 0;
+  $('busy').showModal();
+  const stop = new Promise((done) => {
+    $('busy-stop').onclick = $('busy').oncancel = () => { stopped = true; done(null); };
+  });
+  const work = readFile(file, (text, part) => {
+    if (stopped) throw new Error('stopped');
+    $('busy-text').textContent = text;
+    $('busy-bar').value = part;
+  });
+  work.catch(() => {});
+  try {
+    return await Promise.race([work, stop]);
+  } finally {
+    $('busy').close();
+    if (stopped) await closeOcr();
+  }
+}
+
+async function openFile(file) {
+  if (/\.json$/i.test(file.name)) return openSaved(await file.text());
+  const sheets = await readOne(file);
+  if (!sheets) return [];
+  const read = extractReport(sheets.map((sheet) => sheet.rows.map((row) => row.text).join('\n')));
+  if (!read.report.results.length && !read.unreadable.some((item) => item.likely)) {
+    throw new Error('No lab results that Body Atlas knows were found in it.');
+  }
+  if (read.names.length > 1 && !(await say('Is this all one person?', `${file.name} has more than one name in it: ${read.names.join(', ')}. Only add it if they are the same person.`, true))) return [];
+  const checked = await reviewReport({ name: file.name, sheets, ...read });
+  return checked ? [checked] : [];
+}
+
+async function openAll(files) {
+  let shown = null;
+  for (const file of files) {
+    try {
+      const found = await openFile(file);
+      if (!found.length) continue;
+      const nameIn = (list) => list.map((r) => r.patient.displayName?.trim()).find(Boolean) || '';
+      const known = nameIn(reports);
+      const name = nameIn(found);
+      const sure = example || (known && known.toLowerCase() === name.toLowerCase());
+      if (!sure && !(await say('Is this the same person?', `The open reports are for ${known || 'someone with no name given'}. This one is for ${name || 'someone with no name given'}.`, true))) continue;
+      for (const added of found) {
+        reports = addReport(example ? [] : reports, added);
+        example = false;
+        shown = added.patient.reportDate;
+        unsaved ||= !/\.json$/i.test(file.name);
+      }
+    } catch (error) {
+      await say(`${file.name} couldn't be opened`, error instanceof SyntaxError ? 'It isn\'t a file saved by Body Atlas.' : error.message);
+    }
+  }
+  await closeOcr();
+  if (shown) {
+    current = 'all';
+    showReport(reports.findIndex((r) => r.patient.reportDate === shown));
+  }
+}
+
+let queue = Promise.resolve();
+const openFiles = (files) => { queue = queue.then(() => openAll(files)); };
+
+function saveReports() {
+  const url = URL.createObjectURL(new Blob([saved(reports)], { type: 'application/json' }));
+  el('a', { href: url, download: 'my-body-atlas-reports.json' }).click();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+  unsaved = false;
+}
+
+function listen() {
+  $('search').oninput = renderResults;
+  $('filter').onchange = renderResults;
+  $('case-file').onclick = () => $('case-dialog').showModal();
+  $('open').onclick = () => $('file').click();
+  $('file').onchange = () => { const files = [...$('file').files]; $('file').value = ''; openFiles(files); };
+  $('save').onclick = saveReports;
+  $('when').oninput = () => showReport(Number($('when').value));
+  $('notes').oninput = () => {
+    reports[shownAt] = { ...reports[shownAt], notes: $('notes').value };
+    report.notes = $('notes').value;
+    unsaved = !example;
+  };
+  $('print').onclick = () => print();
+  addEventListener('beforeprint', () => fillSummary(report, $('notes').value));
+  addEventListener('beforeunload', (event) => { if (unsaved) event.preventDefault(); });
+  const hasFiles = (event) => event.dataTransfer?.types.includes('Files');
+  addEventListener('dragover', (event) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    $('drop').hidden = Boolean(document.querySelector('dialog[open]'));
+  });
+  addEventListener('dragleave', (event) => { if (!event.relatedTarget) $('drop').hidden = true; });
+  addEventListener('drop', (event) => {
+    if (!hasFiles(event)) return;
+    event.preventDefault();
+    $('drop').hidden = true;
+    if (!document.querySelector('dialog[open]')) openFiles([...event.dataTransfer.files]);
+  });
+}
+
+const errors = validateReport(firstReport);
 if (errors.length) {
   $('report-title').textContent = 'This report could not be loaded';
   $('controls').hidden = true;
   $('stage').hidden = true;
   $('results').replaceChildren(...errors.map((e) => el('li', {}, e)));
 } else {
-  buildMenu();
-  buildCaseFile();
-  $('search').oninput = renderResults;
-  $('filter').onchange = renderResults;
-  buildWelcome();
-  showSystem('all');
-  stage = createStage({ onSelect: showSystem, tagsFor, storyFor, tests: (system) => resultsFor(system).length });
+  listen();
+  showReport(0);
+  stage = createStage({
+    onSelect: showSystem, tagsFor, storyFor,
+    tests: (system) => resultsFor(system).length, outside: (system) => resultsFor(system).some(isOutside),
+  });
 }

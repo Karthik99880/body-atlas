@@ -15,6 +15,7 @@ export function svg(tag, attributes, ...children) {
 
 export const titleOf = (system) => {
   if (system === 'all') return 'All results';
+  if (system === 'changes') return 'What changed';
   if (system === 'doctor') return 'For your doctor';
   const text = system.replace('-', ' ');
   return text[0].toUpperCase() + text.slice(1);

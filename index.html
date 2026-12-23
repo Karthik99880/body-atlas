@@ -15,6 +15,11 @@
         <span><strong id="patient-name"></strong><small>Open case file</small></span>
       </button>
       <h1>Body Atlas</h1>
+      <div id="files">
+        <button id="save" type="button" hidden>Save reports to a file</button>
+        <button id="open" class="main" type="button">Open a report</button>
+        <input id="file" type="file" accept=".pdf,.json,image/*" multiple hidden>
+      </div>
     </header>
 
     <nav id="systems" aria-label="Body systems"></nav>
@@ -28,6 +33,7 @@
           <h2 id="welcome-title">Your results at a glance</h2>
           <dl id="counts"></dl>
           <p id="intro"></p>
+          <p id="made-up">This example is made up. Open your own PDF, scan or photo to see your results. It is read on this device and never uploaded.</p>
           <div>
             <button id="welcome-tour" class="main" type="button">Start guided tour</button>
             <button id="welcome-explore" type="button">Explore freely</button>
@@ -63,6 +69,11 @@
     </main>
 
     <section id="report" aria-labelledby="report-title" tabindex="0">
+      <div id="timeline" hidden>
+        <label for="when">Report date: <output id="when-date" for="when"></output></label>
+        <input id="when" type="range" min="0" step="1">
+        <div><small id="when-first"></small><small id="when-last"></small></div>
+      </div>
       <h2 id="report-title"></h2>
       <p id="report-summary" role="status"></p>
       <p id="story" hidden></p>
@@ -82,7 +93,13 @@
         <h3>Also linked to this system</h3>
         <ul id="linked-results"></ul>
       </div>
-      <div id="doctor" hidden></div>
+      <div id="changes" hidden></div>
+      <div id="doctor" hidden>
+        <div id="doctor-list"></div>
+        <label for="notes">Your own questions or notes, one per line</label>
+        <textarea id="notes" rows="4"></textarea>
+        <button id="print" class="main" type="button">Print or save as PDF</button>
+      </div>
     </section>
 
     <footer>Not medical advice. Check every result with a clinician.</footer>
@@ -94,6 +111,49 @@
     <dl id="case-details"></dl>
     <form method="dialog"><button>Close</button></form>
   </dialog>
+
+  <dialog id="busy" aria-labelledby="busy-text">
+    <p id="busy-text" role="status"></p>
+    <progress id="busy-bar" max="1"></progress>
+    <button id="busy-stop" type="button">Stop</button>
+  </dialog>
+
+  <dialog id="review" aria-labelledby="review-title">
+    <h2 id="review-title"></h2>
+    <p id="review-intro"></p>
+    <div class="check-fields">
+      <label>Report date <input id="review-date" type="date" required></label>
+      <label>Name or initials (optional) <input id="review-name" type="text" autocomplete="off"></label>
+    </div>
+    <ul id="review-warnings" class="unsure"></ul>
+    <ul id="review-rows"></ul>
+    <section id="review-missed-box">
+      <h3>Lines that may be results but couldn't be read</h3>
+      <p>Correct the text and read it again, or leave them out.</p>
+      <ul id="review-missed"></ul>
+    </section>
+    <details id="review-others-box">
+      <summary id="review-others-title"></summary>
+      <ul id="review-others"></ul>
+    </details>
+    <div id="review-actions">
+      <span id="review-state" role="status"></span>
+      <button id="review-cancel" type="button">Cancel</button>
+      <button id="review-save" class="main" type="button">Add to Body Atlas</button>
+    </div>
+  </dialog>
+
+  <dialog id="message" aria-labelledby="message-title">
+    <h2 id="message-title"></h2>
+    <p id="message-text"></p>
+    <form method="dialog">
+      <button id="message-no" value="">Close</button>
+      <button id="message-yes" class="main" value="yes">Add it anyway</button>
+    </form>
+  </dialog>
+
+  <div id="drop" hidden>Drop your report to open it</div>
+  <section id="summary" aria-hidden="true"></section>
 
   <script type="module" src="/src/main.js"></script>
 </body>

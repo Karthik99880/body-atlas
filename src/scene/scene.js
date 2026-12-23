@@ -266,6 +266,7 @@ export function createScene(view, { onPick, onHover, onFrame }) {
   renderer.setAnimationLoop((now) => {
     const step = Math.min((now - last) / 1000, 0.1);
     last = now;
+    if (document.querySelector('dialog[open]')) return;
     if (!paused && !calm) time.value += step;
     const t = time.value;
     const beat = (t * 1.1) % 1;
