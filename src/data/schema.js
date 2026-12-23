@@ -42,8 +42,9 @@ export function validateExplanations(explanations, results) {
     }
   }
   for (const r of results) {
-    if (!explanations[r.id]) errors.push(`${r.id}: no explanation`);
-    else if (!explanations[r.id].suggests?.[r.flag]) errors.push(`${r.id}: suggests.${r.flag} required`);
+    const entry = explanations[r.testId ?? r.id];
+    if (!entry) errors.push(`${r.id}: no explanation`);
+    else if (!entry.suggests?.[r.flag]) errors.push(`${r.id}: suggests.${r.flag} required`);
   }
   return errors;
 }

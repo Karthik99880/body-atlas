@@ -1,11 +1,9 @@
 import report from './data/sample-report.json';
+import explanations from './content/explanations.json';
 import { SYSTEMS, validateReport } from './data/schema.js';
 import {
   formatDate, isOutside, printed, priorities, questionFor, rangeMarker, search, trend,
 } from './results.js';
-
-const explanations =
-  import.meta.glob('./content/explanations.json', { eager: true, import: 'default' })['./content/explanations.json'] ?? {};
 
 const FLAG_LABELS = {
   low: 'Below range',
@@ -94,7 +92,7 @@ function trendChart(r) {
 }
 
 function explanationOf(r) {
-  const entry = explanations[r.id];
+  const entry = explanations[r.testId ?? r.id];
   if (!entry) return [el('p', {}, 'No explanation has been added for this test yet.')];
   const parts = EXPLANATION_PARTS.flatMap(([key, heading]) => {
     const text = key === 'suggests' ? entry.suggests[r.flag] : entry[key];
@@ -130,7 +128,7 @@ function renderResults() {
   const options = {
     query: $('search').value,
     filter: $('filter').value,
-    aliases: (r) => explanations[r.id]?.aliases ?? [],
+    aliases: (r) => explanations[r.testId ?? r.id]?.aliases ?? [],
   };
   const all = resultsFor(current);
   const found = search(all, options);
