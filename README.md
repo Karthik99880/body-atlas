@@ -4,7 +4,8 @@ An offline 3D tour of a lab report (Three.js + GSAP), built as one `BodyAtlas.ht
 Illustrative anatomy only. Not medical advice; check every result with a clinician.
 
 ## Privacy
-Real reports and photos go in `data/`, which is gitignored. This repo holds only `src/data/sample-report.json`, which is made up.
+Real reports and photos go in `data/`, which is gitignored. The reports in this repo are made up: `src/data/sample-report.json` and the PDFs in `samples/`.
+Rebuild the PDFs with `python samples/make_reports.py` (needs `pymupdf` and `pillow`).
 
 ## Data shape (`src/data/schema.js`)
 ```json
