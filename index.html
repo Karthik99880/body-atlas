@@ -11,7 +11,7 @@
   <div class="app">
     <header>
       <button id="case-file" class="case-file" type="button" aria-haspopup="dialog">
-        <img src="/src/assets/avatar.svg" width="56" height="56" alt="">
+        <img id="portrait" width="56" height="56" alt="">
         <span><strong id="patient-name"></strong><small>Open case file</small></span>
       </button>
       <h1>Body Atlas</h1>
@@ -20,14 +20,52 @@
     <nav id="systems" aria-label="Body systems"></nav>
 
     <main id="stage" aria-label="Anatomy">
-      <p id="stage-status" role="status">Building the 3D body...</p>
-      <span id="organ-name" hidden></span>
-      <small>Illustrative anatomy. Not a scan of you.</small>
+      <div id="view">
+        <p id="stage-status" role="status">Building the 3D body...</p>
+        <div id="tags"></div>
+        <span id="organ-name" hidden></span>
+        <section id="welcome" aria-labelledby="welcome-title">
+          <h2 id="welcome-title">Your results at a glance</h2>
+          <dl id="counts"></dl>
+          <p id="intro"></p>
+          <div>
+            <button id="welcome-tour" class="main" type="button">Start guided tour</button>
+            <button id="welcome-explore" type="button">Explore freely</button>
+          </div>
+        </section>
+        <small id="caption">Illustrative anatomy. Not a scan of you.</small>
+      </div>
+      <div id="bar">
+        <div id="tour" role="group" aria-label="Guided tour" hidden>
+          <button id="tour-back" type="button">Back</button>
+          <span id="tour-step" role="status"></span>
+          <button id="tour-next" class="main" type="button">Next</button>
+          <button id="tour-end" type="button">End tour</button>
+        </div>
+        <div id="tools" role="toolbar" aria-label="View controls">
+          <button id="start" type="button" hidden>Start guided tour</button>
+          <button id="reset" type="button">Reset view</button>
+          <button id="isolate" type="button" aria-pressed="false" disabled>Isolate organ</button>
+          <details id="layers">
+            <summary>Layers</summary>
+            <div>
+              <label><input type="checkbox" value="skin" checked> Skin</label>
+              <label><input type="checkbox" value="skeleton" checked> Skeleton</label>
+              <label><input type="checkbox" value="vessels" checked> Blood vessels</label>
+              <label><input type="checkbox" value="organs" checked> Organs</label>
+            </div>
+          </details>
+          <button id="pause" type="button" aria-pressed="false">Pause</button>
+          <button id="narrate" type="button" aria-pressed="false">Narrate</button>
+          <button id="calm" type="button" aria-pressed="false">Reduce motion</button>
+        </div>
+      </div>
     </main>
 
     <section id="report" aria-labelledby="report-title" tabindex="0">
       <h2 id="report-title"></h2>
       <p id="report-summary" role="status"></p>
+      <p id="story" hidden></p>
       <div id="controls">
         <label>Search <input id="search" type="search" placeholder="Test name" autocomplete="off"></label>
         <label>Show
@@ -52,6 +90,7 @@
 
   <dialog id="case-dialog" aria-labelledby="case-title">
     <h2 id="case-title">Case file</h2>
+    <img id="case-portrait" width="160" height="160" alt="Portrait">
     <dl id="case-details"></dl>
     <form method="dialog"><button>Close</button></form>
   </dialog>

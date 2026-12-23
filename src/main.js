@@ -1,10 +1,13 @@
-import report from './data/sample-report.json';
+import report from '#report';
+import portrait from '#portrait';
 import explanations from './content/explanations.json';
+import narration from './content/narration.json';
 import { SYSTEMS, validateReport } from './data/schema.js';
 import {
-  formatDate, isOutside, printed, priorities, questionFor, rangeMarker, search, trend,
+  formatDate, isOutside, printed, priorities, questionFor, rangeMarker, search, storyOf, trend,
 } from './results.js';
-import { createScene } from './scene/scene.js';
+import { $, el, svg, titleOf } from './dom.js';
+import { createStage } from './stage.js';
 
 const FLAG_LABELS = {
   low: 'Below range',
@@ -28,29 +31,7 @@ const EXPLANATION_PARTS = [
 ];
 
 let current = 'all';
-let body = null;
-
-const $ = (id) => document.getElementById(id);
-
-function el(tag, props = {}, ...children) {
-  const node = Object.assign(document.createElement(tag), props);
-  node.append(...children);
-  return node;
-}
-
-function svg(tag, attributes, ...children) {
-  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
-  for (const [key, value] of Object.entries(attributes)) node.setAttribute(key, value);
-  node.append(...children);
-  return node;
-}
-
-const titleOf = (system) => {
-  if (system === 'all') return 'All results';
-  if (system === 'doctor') return 'For your doctor';
-  const text = system.replace('-', ' ');
-  return text[0].toUpperCase() + text.slice(1);
-};
+let stage = null;
 
 const resultsFor = (system) =>
   system === 'all' ? report.results : report.results.filter((r) => r.system === system);
@@ -123,6 +104,7 @@ function resultRow(r) {
       trendChart(r),
       ...explanationOf(r)));
   });
+  details.dataset.id = r.id;
   return el('li', { className: `result ${r.flag}` }, details);
 }
 
@@ -158,6 +140,38 @@ function renderDoctor() {
       el('li', {}, 'Which tests should I repeat, and when?')));
 }
 
+const storyFor = (system) => {
+  const own = SYSTEMS.includes(system) ? ` ${storyOf(resultsFor(system))}` : '';
+  return `${narration[system] ?? ''}${own}`;
+};
+
+function openResult(id) {
+  $('search').value = '';
+  $('filter').value = 'all';
+  renderResults();
+  const details = document.querySelector(`#results details[data-id="${CSS.escape(id)}"]`);
+  details.open = true;
+  details.scrollIntoView({ block: 'start' });
+  details.querySelector('summary').focus({ preventScroll: true });
+}
+
+const tagsFor = (system) => {
+  const results = resultsFor(system);
+  return [...priorities(results), ...results.filter((r) => !isOutside(r))].map((r) => ({
+    title: r.name, value: printed(r), outside: isOutside(r), onclick: () => openResult(r.id),
+  }));
+};
+
+function buildWelcome() {
+  const outside = report.results.filter(isOutside).length;
+  const inside = report.results.filter((r) => r.flag === 'normal').length;
+  const counts = { 'In range': inside, 'Outside range': outside, Unclassified: report.results.length - inside - outside };
+  for (const [label, count] of Object.entries(counts)) {
+    $('counts').append(el('div', {}, el('dt', {}, label), el('dd', {}, String(count))));
+  }
+  $('intro').textContent = narration.intro;
+}
+
 function showSystem(system) {
   current = system;
   const doctor = system === 'doctor';
@@ -167,7 +181,9 @@ function showSystem(system) {
   if (doctor) renderDoctor();
   else renderResults();
   $('report').scrollTop = 0;
-  body?.select(system);
+  $('story').hidden = !SYSTEMS.includes(system);
+  $('story').textContent = storyFor(system);
+  stage?.show(system);
   for (const button of $('systems').children) {
     button.setAttribute('aria-pressed', button.dataset.system === system);
   }
@@ -188,45 +204,28 @@ function buildMenu() {
 
 function buildCaseFile() {
   const { displayName, reportDate, pages } = report.patient;
-  $('patient-name').textContent = displayName;
-  const details = { Name: displayName, 'Report date': formatDate(reportDate), Pages: pages, Results: report.results.length };
+  $('patient-name').textContent = displayName || 'My report';
+  $('portrait').src = portrait;
+  $('case-portrait').src = portrait;
+  const details = { Name: displayName || 'Not given', 'Report date': reportDate ? formatDate(reportDate) : 'Not clear in the report', Pages: pages, Results: report.results.length };
   for (const [label, text] of Object.entries(details)) {
     $('case-details').append(el('dt', {}, label), el('dd', {}, String(text)));
   }
   $('case-file').onclick = () => $('case-dialog').showModal();
 }
 
-function showOrganName(name, event) {
-  const label = $('organ-name');
-  label.hidden = !name;
-  if (!name) return;
-  const box = $('stage').getBoundingClientRect();
-  label.textContent = name;
-  label.style.left = `${event.clientX - box.left}px`;
-  label.style.top = `${event.clientY - box.top}px`;
-}
-
-function buildBody() {
-  try {
-    body = createScene($('stage'), { onPick: showSystem, onHover: showOrganName });
-    body.select(current);
-    $('stage-status').hidden = true;
-  } catch (error) {
-    console.error(error);
-    $('stage-status').textContent = 'The 3D body can\'t be shown on this device. Your results still work.';
-  }
-}
-
 const errors = validateReport(report);
 if (errors.length) {
   $('report-title').textContent = 'This report could not be loaded';
   $('controls').hidden = true;
+  $('stage').hidden = true;
   $('results').replaceChildren(...errors.map((e) => el('li', {}, e)));
 } else {
   buildMenu();
   buildCaseFile();
   $('search').oninput = renderResults;
   $('filter').onchange = renderResults;
+  buildWelcome();
   showSystem('all');
-  setTimeout(buildBody, 50);
+  stage = createStage({ onSelect: showSystem, tagsFor, storyFor, tests: (system) => resultsFor(system).length });
 }

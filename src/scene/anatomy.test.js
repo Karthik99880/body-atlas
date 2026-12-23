@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { bowel, organs, skeleton, skin, skinGeometry, ureters, vessels } from './anatomy.js';
+import { bowel, coronaries, organs, skeleton, skin, skinGeometry, ureters, vessels } from './anatomy.js';
 import { ellipsoid, sculpt } from './sculpt.js';
 import { SYSTEMS } from '../data/schema.js';
 
@@ -31,7 +31,7 @@ test('sculpt makes a closed sphere facing outwards', () => {
 
 test('everything sits inside the skin', () => {
   const { arteries, veins } = vessels();
-  const parts = [...organs(), ...Object.entries({ skeleton: skeleton(), ureters: ureters(), bowel: bowel(), arteries, veins })
+  const parts = [...organs(), ...Object.entries({ skeleton: skeleton(), ureters: ureters(), bowel: bowel(), coronaries: coronaries(), arteries, veins })
     .map(([name, geometry]) => ({ name, geometry }))];
   for (const { name, geometry } of parts) {
     const all = points(geometry);

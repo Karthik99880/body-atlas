@@ -3,9 +3,9 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { extractReport } from '../src/extract/index.js';
 
-const file = process.argv[2];
+const [file, name] = process.argv.slice(2);
 if (!file) {
-  console.error('Usage: npm run extract -- path/to/report.pdf');
+  console.error('Usage: npm run extract -- path/to/report.pdf "Name or initials"');
   process.exit(1);
 }
 
@@ -16,6 +16,7 @@ if (blank.length) console.warn(`No selectable text on page ${blank.join(', ')}. 
 if (blank.length === pages.length) process.exit(1);
 
 const { report, unreadable, pageCounts } = extractReport(pages);
+if (name) report.patient.displayName = name;
 const folder = new URL('../data/', import.meta.url);
 mkdirSync(folder, { recursive: true });
 writeFileSync(new URL('report.json', folder), JSON.stringify(report, null, 2));

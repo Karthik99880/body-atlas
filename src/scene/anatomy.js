@@ -61,28 +61,28 @@ const kidney = (side, y) => carve(
   ellipsoid([side * 0.34, y, -0.36], [0.13, 0.16, 0.18]));
 
 const ORGANS = [
-  { name: 'Heart', system: 'heart', color: 0xd8434f, shape: heart, min: [-0.8, 11.9, -0.4], max: [1.1, 13.7, 1.1], cell: 0.035 },
-  { name: 'Liver', system: 'liver', color: 0xa94a3a, shape: liver, min: [-1.6, 10.8, -0.8], max: [0.9, 12.5, 1], cell: 0.045 },
-  { name: 'Kidneys', system: 'kidneys', color: 0xb4483f, shape: blend(0.01, kidney(1, 10.95), kidney(-1, 10.75)),
+  { name: 'Heart', system: 'heart', color: 0xb8323a, surface: 'fibres', shape: heart, min: [-0.8, 11.9, -0.4], max: [1.1, 13.7, 1.1], cell: 0.035 },
+  { name: 'Liver', system: 'liver', color: 0x8a3324, surface: 'smooth', shape: liver, min: [-1.6, 10.8, -0.8], max: [0.9, 12.5, 1], cell: 0.045 },
+  { name: 'Kidneys', system: 'kidneys', color: 0x9c3a30, surface: 'capsule', shape: blend(0.01, kidney(1, 10.95), kidney(-1, 10.75)),
     min: [-1.1, 10, -0.8], max: [1.1, 11.6, 0], cell: 0.035 },
-  { name: 'Pancreas', system: 'pancreas', color: 0xf0b45c, shape: ripple(blend(0.12,
+  { name: 'Pancreas', system: 'pancreas', color: 0xd99a4a, surface: 'lobules', shape: ripple(blend(0.12,
     limb([-0.28, 10.62, 0.1], [-0.16, 10.92, 0.14], 0.17, 0.17),
     limb([-0.16, 10.92, 0.14], [0.35, 11.05, 0.12], 0.15, 0.12),
-    limb([0.35, 11.05, 0.12], [0.92, 11.32, -0.2], 0.12, 0.07)), 0.02, 32),
+    limb([0.35, 11.05, 0.12], [0.92, 11.32, -0.2], 0.12, 0.07)), 0.012, 32),
     min: [-0.6, 10.3, -0.5], max: [1.2, 11.6, 0.5], cell: 0.03 },
-  { name: 'Thyroid', system: 'thyroid', color: 0xe06a8a, shape: mirror(blend(0.06,
+  { name: 'Thyroid', system: 'thyroid', color: 0xe06a8a, surface: 'follicles', shape: mirror(blend(0.06,
     limb([0.15, 14.72, 0.3], [0.21, 15.08, 0.22], 0.1, 0.055),
     limb([0, 14.76, 0.36], [0.15, 14.74, 0.32], 0.055))),
     min: [-0.45, 14.5, 0], max: [0.45, 15.3, 0.6], cell: 0.025 },
-  { name: 'Bladder', system: 'urinary', color: 0xe9c46a, shape: ellipsoid([0, 9.08, 0.32], [0.36, 0.31, 0.31]),
+  { name: 'Bladder', system: 'urinary', color: 0xe9c46a, surface: 'capsule', shape: ellipsoid([0, 9.08, 0.32], [0.36, 0.31, 0.31]),
     min: [-0.5, 8.6, -0.1], max: [0.5, 9.5, 0.8], cell: 0.04 },
-  { name: 'Lungs', color: 0xd99aa6, opacity: 0.3, shape: lungs, min: [-1.5, 11.6, -1], max: [1.5, 14.5, 0.9], cell: 0.05 },
-  { name: 'Stomach', color: 0xd08a7a, opacity: 0.4, shape: blend(0.2,
+  { name: 'Lungs', color: 0xd99aa6, surface: 'segments', opacity: 0.3, shape: lungs, min: [-1.5, 11.6, -1], max: [1.5, 14.5, 0.9], cell: 0.05 },
+  { name: 'Stomach', color: 0xd08a7a, surface: 'capsule', opacity: 0.4, shape: blend(0.2,
     limb([0.6, 11.85, 0], [0.8, 11.4, 0.18], 0.32, 0.31),
     limb([0.8, 11.4, 0.18], [0.35, 10.98, 0.42], 0.27, 0.17),
     limb([0.35, 10.98, 0.42], [-0.08, 11.05, 0.36], 0.16, 0.1)),
     min: [-0.4, 10.5, -0.5], max: [1.3, 12.4, 0.8], cell: 0.045 },
-  { name: 'Brain', color: 0xe3a7b3, opacity: 0.45, shape: ripple(mirror(
+  { name: 'Brain', color: 0xe3a7b3, surface: 'folds', opacity: 0.45, shape: ripple(mirror(
     ellipsoid([0.27, 16.72, -0.02], [0.32, 0.55, 0.7])), 0.03, 16),
     min: [-0.8, 15.9, -0.9], max: [0.8, 17.5, 0.9], cell: 0.04 },
 ];
@@ -98,6 +98,35 @@ function tube(points, radius, sides = 8) {
   for (let i = 0; i < uv.count; i++) uv.setX(i, uv.getX(i) * length);
   return geometry;
 }
+
+function onHeart(start, end, bend) {
+  return Array.from({ length: 9 }, (_, i) => {
+    const t = i / 8;
+    const p = lerp(start, end, t).map((n, axis) => n + bend[axis] * Math.sin(t * Math.PI));
+    for (let step = 0; step < 6; step++) {
+      const d = heart(...p);
+      const slope = [0, 1, 2].map((axis) => heart(...p.map((n, k) => n + (k === axis ? 0.01 : 0))) - d);
+      const length = Math.hypot(...slope) || 1;
+      for (let axis = 0; axis < 3; axis++) p[axis] -= (slope[axis] / length) * d;
+    }
+    return p;
+  });
+}
+
+export const coronaries = () => mergeGeometries([
+  tube([[0.1, 13.0, 0.25], [0.04, 13.5, 0.22], [0.1, 13.76, 0.08], [0.21, 13.7, -0.12]], 0.125, 14),
+  tube([[0.22, 13.0, 0.5], [0.24, 13.36, 0.4], [0.42, 13.5, 0.12]], 0.11, 14),
+  tube([[-0.3, 13.1, 0.15], [-0.28, 13.6, 0.1], [-0.24, 13.85, 0.05]], 0.1, 14),
+  ...[
+    [[0.12, 13.2, 0.7], [0.6, 12.2, 0.85], [-0.09, 0, 0.1], 0.026],
+    [[0.13, 13.0, 0.75], [0.62, 12.65, 0.75], [0.05, 0.09, 0.05], 0.018],
+    [[0.27, 12.8, 0.8], [0.68, 12.4, 0.7], [0.05, 0.03, 0.05], 0.015],
+    [[0.27, 12.75, 0.8], [0.18, 12.4, 0.95], [-0.05, 0, 0.05], 0.013],
+    [[-0.05, 13.15, 0.65], [-0.2, 12.45, 0.65], [-0.22, 0, 0.05], 0.024],
+    [[-0.25, 12.7, 0.75], [0.25, 12.3, 0.95], [-0.05, -0.1, 0.05], 0.015],
+    [[-0.15, 12.95, 0.75], [0.05, 12.65, 0.9], [0, 0.03, 0.05], 0.012],
+  ].map(([start, end, bend, radius]) => tube(onHeart(start, end, bend), radius, 6)),
+]);
 
 const bothSides = (points) => [points, points.map(flip)];
 

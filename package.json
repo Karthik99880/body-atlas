@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:private": "vite build --mode private",
     "preview": "vite preview",
     "extract": "node scripts/extract.js",
     "test": "node --test \"src/**/*.test.js\""

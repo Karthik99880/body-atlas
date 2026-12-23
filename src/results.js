@@ -59,6 +59,22 @@ export function questionFor(r) {
   return `My ${r.name} result was ${printed(r)}${range}, ${state}. What could explain this, and does it need a repeat test?${change}`;
 }
 
+export function storyOf(results) {
+  const outside = priorities(results);
+  const inside = results.filter((r) => r.flag === 'normal').length;
+  const unclassified = results.length - inside - outside.length;
+  const count = (n) => `${n} ${n === 1 ? 'result is' : 'results are'}`;
+  const parts = [];
+  if (inside) parts.push(`${count(inside)} inside the lab range.`);
+  for (const r of outside.slice(0, 3)) {
+    const where = { low: 'below the lab range', high: 'above the lab range' }[r.flag] ?? 'marked abnormal by the lab';
+    parts.push(`${r.name} was ${printed(r)}, ${where}.`);
+  }
+  if (outside.length > 3) parts.push(`${count(outside.length - 3)} also outside the lab range.`);
+  if (unclassified) parts.push(`${count(unclassified)} not classified.`);
+  return parts.join(' ');
+}
+
 const FILTERS = {
   all: () => true,
   outside: isOutside,

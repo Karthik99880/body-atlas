@@ -1,0 +1,13 @@
+{
+  "intro": "Welcome to Body Atlas. This anatomy is illustrative and is not a scan of you. A result outside a laboratory range is not a diagnosis. Your clinician can help interpret it alongside your health and other tests.",
+  "blood": "Blood carries oxygen, supports immunity and helps stop bleeding. These tests look at red cells, white cells, platelets and how the cells appear, alongside a marker that can rise with inflammation.",
+  "heart": "The heart pumps blood around the body, while blood fats can influence the health of its arteries over time. These tests measure several kinds of cholesterol and triglycerides to give a broader picture of cardiovascular risk.",
+  "liver": "The liver processes nutrients, makes important blood proteins and helps clear waste. These tests look at liver enzymes, bile pigment and proteins, as well as a marker used to check for hepatitis B surface antigen.",
+  "kidneys": "The kidneys filter waste and help balance water and minerals in the blood. These tests look at waste products, salts and potassium, as well as a small amount of protein measured in urine.",
+  "pancreas": "The pancreas makes hormones that help control the amount of sugar in the blood. These tests include a fasting blood sugar reading and an estimate of average blood sugar over recent months.",
+  "thyroid": "The thyroid makes hormones that help regulate how the body uses energy. These tests look at the signal from the brain to the thyroid and at thyroid hormones circulating in the blood.",
+  "bones": "Bones provide support and protect parts of the body, while calcium and vitamin D contribute to bone health. These tests measure calcium in the blood and the main circulating form of vitamin D.",
+  "urinary": "The urinary system makes and carries urine out of the body. These urine tests describe its colour and concentration, acidity, and whether protein, sugar, ketones or white blood cells were detected.",
+  "whole-body": "Some tests relate to several parts of the body rather than one organ alone. This group includes vitamin B12, which supports healthy nerves and red blood cells, and may also connect with findings elsewhere in the report.",
+  "doctor": "Here are questions you can take to your clinician. They can help you discuss what the results mean in context, whether anything needs follow up and how your personal goals may differ from the laboratory ranges."
+}

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import report from './data/sample-report.json' with { type: 'json' };
 import { validateReport } from './data/schema.js';
-import { printed, priorities, questionFor, rangeMarker, search, trend } from './results.js';
+import { printed, priorities, questionFor, rangeMarker, search, storyOf, trend } from './results.js';
 
 const byId = Object.fromEntries(report.results.map((r) => [r.id, r]));
 
@@ -49,4 +49,11 @@ test('search uses names, aliases and filters', () => {
   assert.equal(search(report.results, { filter: 'outside' }).length, 8);
   const aliases = (r) => (r.id === 'hb' ? ['Hemoglobin'] : []);
   assert.deepEqual(search(report.results, { query: 'hemoglobin', aliases }).map((r) => r.id), ['hb']);
+});
+
+test('tour story counts every result and names the ones outside range', () => {
+  const heart = report.results.filter((r) => r.system === 'heart');
+  assert.equal(storyOf(heart), '4 results are inside the lab range. LDL cholesterol was 162 mg/dL, above the lab range.');
+  assert.equal(storyOf([{ name: 'HBsAg', value: 'Reactive', flag: 'abnormal' }]), 'HBsAg was Reactive, marked abnormal by the lab.');
+  assert.equal(storyOf([{ name: 'Smear', value: 'Seen', flag: 'unclassified' }]), '1 result is not classified.');
 });
