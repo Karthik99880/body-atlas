@@ -63,12 +63,17 @@ const finding = /^(?:nil|negative|positive|non[ -]?reactive|reactive|trace|absen
 const missing = /(?:[?�]|\b(?:unreadable|illegible|unclear|unknown|pending|N\/A)\b)/i;
 const toNumber = text => Number(text.replaceAll(',', ''));
 
+const months = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
 function dateOf(text) {
-  const match = text.match(/^(\d{4})[-/](\d\d)[-/](\d\d)$/);
-  if (!match) return null;
-  const iso = match.slice(1).join('-');
+  const yearFirst = text.match(/^(\d{4})[-/](\d\d)[-/](\d\d)$/);
+  const dayFirst = text.match(/^(\d\d?)[-/.](\d\d?|[a-z]{3})[-/.](\d{4})$/i);
+  if (!yearFirst && !dayFirst) return null;
+  const [year, month, day] = yearFirst ? yearFirst.slice(1) : dayFirst.slice(1).reverse();
+  const monthNumber = /\d/.test(month) ? month : months.indexOf(month.toLowerCase()) + 1;
+  const iso = [year, String(monthNumber).padStart(2, '0'), day.padStart(2, '0')].join('-');
   const date = new Date(iso + 'T00:00:00Z');
-  return Number.isFinite(+date) && date.toISOString().startsWith(iso) ? text : null;
+  return Number.isFinite(+date) && date.toISOString().startsWith(iso) ? iso : null;
 }
 
 function reading(text, id) {
@@ -157,6 +162,12 @@ function splitInline(text, id) {
   if (previous >= 0) {
     tail.push(text.slice(previous).trim());
     text = text.slice(0, previous);
+  } else {
+    const dated = text.match(/\s+(\S+)\s+(\S+)$/);
+    if (dated && dateOf(dated[1]) && numeric.test(dated[2])) {
+      tail.push('Previous: ' + dated[0].trim());
+      text = text.slice(0, dated.index);
+    }
   }
   for (let i = 0; i < 2; i++) {
     const end = text.match(/\s+(\S+)$/);
@@ -206,7 +217,7 @@ function parseResult(line, panel, page, reportDate) {
         if (!when || !prior) return null;
         history.push({ date: when, ...prior });
       }
-    } else if (!date && dateOf(dated)) date = dated;
+    } else if (!date && dateOf(dated)) date = dateOf(dated);
     else if (!note && /^note:\s*\S/i.test(field)) note = field.replace(/^note:\s*/i, '');
     else if (!unitText && unit.test(field)) unitText = field;
     else if (!flag && flags.has(key(field))) flag = flags.get(key(field));
@@ -257,7 +268,7 @@ export function extractReport(pages) {
       const line = raw.trim();
       const date = line.match(dateHeader)?.[1];
       const name = line.match(nameHeader)?.[1];
-      if (date && dateOf(date)) dates.add(date);
+      if (date && dateOf(date)) dates.add(dateOf(date));
       if (name && !missing.test(name)) names.add(name);
     }
   }
@@ -275,7 +286,7 @@ export function extractReport(pages) {
       const date = line.match(dateHeader);
       const name = line.match(nameHeader);
       if (date || name) {
-        if (date && (!patient.reportDate || date[1] !== patient.reportDate)) problem('Unclear report date');
+        if (date && (!patient.reportDate || dateOf(date[1]) !== patient.reportDate)) problem('Unclear report date');
         if (name && (!patient.displayName || name[1] !== patient.displayName)) problem('Unclear patient label');
         continue;
       }

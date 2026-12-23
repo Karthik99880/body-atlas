@@ -7,6 +7,7 @@
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
+    "extract": "node scripts/extract.js",
     "test": "node --test \"src/**/*.test.js\""
   },
   "dependencies": {

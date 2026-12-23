@@ -51,6 +51,9 @@ Keys are result ids. `suggests` needs text for each flag the test can have. `val
 A printed flag is always kept. If the lab printed a range but no flag, the value is compared with that range.
 A test that appears more than once gets a unique `id`, and `testId` keeps the original for its explanation.
 
+`npm run extract -- data/report.pdf` reads a PDF with selectable text and saves `data/report.json` (needs Python with `pymupdf`).
+Dates can be `2026-11-02`, `02-Nov-2026` or `02/11/2026`, which is read day first and saved as `2026-11-02`.
+
 ## Who builds what
 - Claude: 3D scene, UI, doctor questions, WebGL fallback, single-file build, tests, integration
 - T3 (Astra): report extraction, per-test explanations, wording review

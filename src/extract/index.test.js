@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
 import { extractReport } from './index.js';
 import explanations from '../content/explanations.json' with { type: 'json' };
 import sampleReport from '../data/sample-report.json' with { type: 'json' };
@@ -165,4 +166,30 @@ Colour Pale yellow Normal`]);
     tg: 'unclassified', urine_protein: 'normal', urine_glucose: 'unclassified', urine_colour: 'normal',
   });
   assert.equal(report.results.at(-1).value, 'Pale yellow');
+});
+
+test('reads month-name and day-first dates and an unlabelled previous result', () => {
+  const read = (date) => extractReport([`Report Date: ${date}
+Diabetes
+Fasting plasma glucose 148 mg/dL 70-99 H 10-May-2026 161
+HbA1c 5.3 % 4.0-5.6 ${date} Normal`]);
+  for (const [printed, iso] of [['14-Nov-2026', '2026-11-14'], ['03/11/2026', '2026-11-03'], ['2026-11-02', '2026-11-02']]) {
+    const { report, unreadable } = read(printed);
+    assert.deepEqual(unreadable, []);
+    assert.equal(report.patient.reportDate, iso);
+    assert.deepEqual(report.results[0].history, [{ date: '2026-05-10', value: 161, valueText: '161', op: null }]);
+    assert.equal(report.results[1].date, iso);
+    assert.equal(report.results[1].flag, 'normal');
+  }
+  assert.equal(read('31-Feb-2026').report.patient.reportDate, null);
+});
+
+test('reads the made-up PDF rows in the right order', { skip: spawnSync('python', ['-c', 'import pymupdf']).status !== 0 }, () => {
+  const read = (name) => extractReport(JSON.parse(execFileSync('python', ['scripts/pdf_text.py', `samples/${name}.pdf`], { encoding: 'utf8' }))).report;
+  assert.equal(read('1-clean-text').results.length, 50);
+  const { patient, results } = read('2-messy-text');
+  assert.equal(patient.reportDate, '2026-11-14');
+  assert.equal(results.length, 21);
+  assert.equal(results.find((r) => r.id === 'fbs').valueText, '148');
+  assert.equal(results.find((r) => r.id === 'hba1c').history[0].valueText, '7.9');
 });
