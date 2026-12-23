@@ -11,7 +11,7 @@ export const formatDate = (iso) =>
 export function rangeMarker(r) {
   const low = r.range?.low ?? null;
   const high = r.range?.high ?? null;
-  if (typeof r.value !== 'number' || (low === null && high === null)) return null;
+  if (typeof r.value !== 'number' || r.op || (low === null && high === null)) return null;
   const from = low ?? Math.min(0, r.value);
   const to = high ?? Math.max(r.value, low) * 1.25;
   const pad = (to - from || 1) * 0.3;
@@ -26,7 +26,7 @@ export function rangeMarker(r) {
 }
 
 export function trend(r) {
-  const points = [...(r.history ?? []), { date: r.date, value: r.value, valueText: r.valueText }]
+  const points = [...(r.history ?? []), { date: r.date, value: r.value, valueText: r.valueText, op: r.op }]
     .filter((p) => typeof p.value === 'number')
     .sort((a, b) => a.date.localeCompare(b.date));
   return points.length > 1 && typeof r.value === 'number' ? points : null;
@@ -54,7 +54,7 @@ export function questionFor(r) {
   const state = where ? `${where} the lab range` : 'marked abnormal';
   const previous = trend(r)?.at(-2);
   const change = previous
-    ? ` It was ${previous.valueText ?? previous.value} on ${formatDate(previous.date)}. Does that change matter?`
+    ? ` It was ${printed(previous)} on ${formatDate(previous.date)}. Does that change matter?`
     : '';
   return `My ${r.name} result was ${printed(r)}${range}, ${state}. What could explain this, and does it need a repeat test?${change}`;
 }

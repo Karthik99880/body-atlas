@@ -57,3 +57,9 @@ test('tour story counts every result and names the ones outside range', () => {
   assert.equal(storyOf([{ name: 'HBsAg', value: 'Reactive', flag: 'abnormal' }]), 'HBsAg was Reactive, marked abnormal by the lab.');
   assert.equal(storyOf([{ name: 'Smear', value: 'Seen', flag: 'unclassified' }]), '1 result is not classified.');
 });
+
+test('results with an inequality keep it and are never plotted as exact', () => {
+  const r = { value: 5, valueText: '5', op: '<', unit: 'mg/L', range: { low: 0, high: 30 }, date: '2026-11-02', history: [{ date: '2026-05-10', value: 6, valueText: '6', op: '<' }] };
+  assert.equal(rangeMarker(r), null);
+  assert.deepEqual(trend(r).map((p) => p.op), ['<', '<']);
+});

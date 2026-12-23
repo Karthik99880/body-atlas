@@ -1,11 +1,13 @@
 import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'vite';
+import { privateFolder } from './scripts/private-folder.js';
 import { validateExplanations, validateReport } from './src/data/schema.js';
 
 const path = (name) => fileURLToPath(new URL(name, import.meta.url));
 
-function oneFile(name) {
+function oneFile() {
   return {
     name: 'one-file',
     enforce: 'post',
@@ -27,17 +29,17 @@ function oneFile(name) {
         delete bundle[file];
       }
       page.source = html;
-      page.fileName = name;
+      page.fileName = 'BodyAtlas.html';
     },
   };
 }
 
 export default defineConfig(({ mode }) => {
   const own = mode === 'private';
-  const report = path(own ? 'data/report.json' : 'src/data/sample-report.json');
-  const portrait = own && ['jpg', 'jpeg', 'png', 'webp'].map((type) => path(`data/portrait.${type}`)).find(existsSync);
+  const report = own ? join(privateFolder, 'report.json') : path('src/data/sample-report.json');
+  const portrait = own && ['jpg', 'jpeg', 'png', 'webp'].map((type) => join(privateFolder, `portrait.${type}`)).find(existsSync);
   if (own) {
-    if (!existsSync(report)) throw new Error('data/report.json is missing. Run: npm run extract -- data/report.pdf');
+    if (!existsSync(report)) throw new Error(`${report} is missing. Run npm run extract first.`);
     const data = JSON.parse(readFileSync(report, 'utf8'));
     const explanations = JSON.parse(readFileSync(path('src/content/explanations.json'), 'utf8'));
     const errors = [...validateReport(data), ...validateExplanations(explanations, data.results)];
@@ -45,7 +47,7 @@ export default defineConfig(({ mode }) => {
   }
   return {
     resolve: { alias: { '#report': report, '#portrait': portrait || path('src/assets/avatar.svg') } },
-    build: { assetsInlineLimit: () => true, emptyOutDir: false, chunkSizeWarningLimit: 3000, modulePreload: false },
-    plugins: [oneFile(own ? 'BodyAtlas-private.html' : 'BodyAtlas.html')],
+    build: { assetsInlineLimit: () => true, outDir: own ? privateFolder : 'dist', emptyOutDir: false, chunkSizeWarningLimit: 3000, modulePreload: false },
+    plugins: [oneFile()],
   };
 });

@@ -3,8 +3,29 @@
 An offline 3D tour of a lab report (Three.js + GSAP), built as one `BodyAtlas.html`.
 Illustrative anatomy only. Not medical advice; check every result with a clinician.
 
+## Open it
+Double-click `dist/BodyAtlas.html`. It needs no internet or installation. This copy holds the made-up sample report.
+
+## Use your own report
+Private files stay in `body-atlas-private` in your user folder, because this project folder is inside OneDrive and could sync.
+Set the `BODY_ATLAS_PRIVATE` environment variable to use another folder.
+
+1. Install Python's PDF reader once: `pip install pymupdf`
+2. Run `npm run extract -- "path/to/report.pdf" "Name or initials"` and compare the page counts and unused lines with your report.
+3. Run it again with `--checked` at the end to save `report.json`. Add or correct any result there by hand.
+4. Optional: put `portrait.jpg` or `portrait.png` in the same folder.
+5. Run `npm run build:private`, then open `BodyAtlas.html` in that folder.
+
+## Limits
+- Scanned reports and photos can't be read yet. The PDF needs selectable text.
+- Only the 50 tests in `src/content/explanations.json` are recognised. Other lines are listed, not guessed.
+- Explanations come from cited public sources but haven't been reviewed by a clinician.
+- The anatomy is illustrative and built in code. It is not medically exact.
+- Narration needs an English voice installed on the device. Online voices are never used.
+- Source links need internet when clicked.
+
 ## Privacy
-Real reports and photos go in `data/`, which is gitignored. The reports in this repo are made up: `src/data/sample-report.json` and the PDFs in `samples/`.
+Real reports and photos never belong in this repo. The reports here are made up: `src/data/sample-report.json` and the PDFs in `samples/`.
 Rebuild the PDFs with `python samples/make_reports.py` (needs `pymupdf` and `pillow`).
 
 ## Data shape (`src/data/schema.js`)
@@ -51,7 +72,6 @@ Keys are result ids. `suggests` needs text for each flag the test can have. `val
 A printed flag is always kept. If the lab printed a range but no flag, the value is compared with that range.
 A test that appears more than once gets a unique `id`, and `testId` keeps the original for its explanation.
 
-`npm run extract -- data/report.pdf` reads a PDF with selectable text and saves `data/report.json` (needs Python with `pymupdf`).
 Dates can be `2026-11-02`, `02-Nov-2026` or `02/11/2026`, which is read day first and saved as `2026-11-02`.
 
 ## Who builds what
@@ -64,4 +84,5 @@ Dates can be `2026-11-02`, `02-Nov-2026` or `02/11/2026`, which is read day firs
 npm install
 npm run dev
 npm test
+npm run build
 ```

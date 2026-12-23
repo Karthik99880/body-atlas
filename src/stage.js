@@ -12,6 +12,7 @@ export function createStage({ onSelect, tagsFor, storyFor, tests }) {
   let exploring = false;
   let isolated = false;
   let narrating = false;
+  let paused = false;
   let voice = null;
   let tags = [];
 
@@ -26,7 +27,7 @@ export function createStage({ onSelect, tagsFor, storyFor, tests }) {
 
   function speak() {
     window.speechSynthesis?.cancel();
-    if (!narrating || !voice || (current === 'all' && !touring)) return;
+    if (!narrating || paused || !voice || (current === 'all' && !touring)) return;
     const speech = new SpeechSynthesisUtterance(storyFor(current));
     speech.voice = voice;
     speech.lang = voice.lang;
@@ -39,9 +40,12 @@ export function createStage({ onSelect, tagsFor, storyFor, tests }) {
     const narrow = width < 560;
     for (const side of [0, 1]) {
       const column = tags.filter((tag) => tag.side === side);
-      const gap = Math.min(narrow ? 52 : 74, (height - 60) / column.length);
-      column.forEach((tag, i) => {
-        tag.y = height / 2 + (i - (column.length - 1) / 2) * gap;
+      const space = narrow ? 8 : 24;
+      const total = column.reduce((sum, tag) => sum + tag.button.offsetHeight + space, -space);
+      let top = Math.max(4, (height - total) / 2);
+      column.forEach((tag) => {
+        tag.y = top + tag.button.offsetHeight / 2;
+        top += tag.button.offsetHeight + space;
         tag.button.style.top = `${tag.y}px`;
         tag.button.style[side ? 'right' : 'left'] = narrow ? '6px' : '4%';
         tag.edge = side ? tag.button.offsetLeft : tag.button.offsetLeft + tag.button.offsetWidth;
@@ -84,6 +88,14 @@ export function createStage({ onSelect, tagsFor, storyFor, tests }) {
     moveLines();
   }
 
+  function revealLayer() {
+    const layer = { blood: 'vessels', bones: 'skeleton', 'whole-body': 'skin' }[current] ?? 'organs';
+    const box = $('layers').querySelector(`[value="${layer}"]`);
+    if (!SYSTEMS.includes(current) || box.checked) return;
+    box.checked = true;
+    body?.setLayer(layer, true);
+  }
+
   function show(system) {
     const changed = system !== current;
     current = system;
@@ -103,6 +115,7 @@ export function createStage({ onSelect, tagsFor, storyFor, tests }) {
       $('tour-back').disabled = stop === 0;
       $('tour-next').textContent = stop === stops.length - 1 ? 'Finish' : 'Next';
     }
+    revealLayer();
     body?.focus(system, isolated);
     showTags();
     speak();
@@ -159,13 +172,14 @@ export function createStage({ onSelect, tagsFor, storyFor, tests }) {
   $('isolate').onclick = () => {
     isolated = !isolated;
     pressed($('isolate'), isolated);
+    revealLayer();
     body?.focus(current, isolated);
   };
   $('pause').onclick = () => {
-    const on = $('pause').getAttribute('aria-pressed') !== 'true';
-    pressed($('pause'), on);
-    body?.setPaused(on);
-    if (on) window.speechSynthesis?.cancel();
+    paused = !paused;
+    pressed($('pause'), paused);
+    body?.setPaused(paused);
+    speak();
   };
   $('narrate').onclick = () => {
     narrating = !narrating;

@@ -86,8 +86,9 @@ export function createScene(view, { onPick, onHover, onFrame }) {
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
   const canvas = renderer.domElement;
-  canvas.setAttribute('role', 'img');
-  canvas.setAttribute('aria-label', 'Illustrative 3D body. Use the body systems menu to choose an organ.');
+  canvas.tabIndex = 0;
+  canvas.setAttribute('role', 'application');
+  canvas.setAttribute('aria-label', 'Illustrative 3D body. Arrow keys rotate, plus and minus zoom. Use the body systems menu to choose an organ.');
 
   const scene = new Scene();
   const { key, scanner, dust } = lab(scene);
@@ -198,7 +199,7 @@ export function createScene(view, { onPick, onHover, onFrame }) {
     };
     controls.enabled = false;
     const land = () => { controls.enabled = true; controls.update(); };
-    flight = gsap.to(move, { t: 1, duration: calm ? 0 : 1.8, ease: 'power2.inOut', onUpdate: put, onComplete: () => { put(); land(); }, onInterrupt: land });
+    flight = gsap.to(move, { t: 1, duration: calm || paused ? 0 : 1.8, ease: 'power2.inOut', onUpdate: put, onComplete: () => { put(); land(); }, onInterrupt: land });
   }
 
   function focus(system, isolate = false, move = true) {
@@ -209,11 +210,28 @@ export function createScene(view, { onPick, onHover, onFrame }) {
       const fade = whole || chosen ? 1 : isolate ? 0
         : RELATED[system]?.includes(mesh.name) ? 0.4 : AROUND[layerOf(mesh)];
       gsap.killTweensOf(mesh.userData);
-      gsap.to(mesh.userData, { fade, glow: chosen ? 1 : 0, duration: calm ? 0 : 1.2, onUpdate: paint, onUpdateParams: [mesh], onComplete: paint, onCompleteParams: [mesh] });
+      gsap.to(mesh.userData, { fade, glow: chosen ? 1 : 0, duration: calm || paused ? 0 : 1.2, onUpdate: paint, onUpdateParams: [mesh], onComplete: paint, onCompleteParams: [mesh] });
     }
     current = system;
     if (move) fly(view ?? WHOLE);
   }
+
+  const KEYS = {
+    ArrowLeft: [-0.15, 0, 1], ArrowRight: [0.15, 0, 1], ArrowUp: [0, -0.1, 1], ArrowDown: [0, 0.1, 1],
+    '+': [0, 0, 0.85], '=': [0, 0, 0.85], '-': [0, 0, 1.18],
+  };
+  canvas.addEventListener('keydown', (event) => {
+    const change = KEYS[event.key];
+    if (!change || event.ctrlKey || event.metaKey) return;
+    event.preventDefault();
+    flight?.kill();
+    const spot = new Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    spot.theta += change[0];
+    spot.phi = Math.min(controls.maxPolarAngle, Math.max(0.1, spot.phi + change[1]));
+    spot.radius = Math.min(controls.maxDistance, Math.max(controls.minDistance, spot.radius * change[2]));
+    camera.position.setFromSpherical(spot).add(controls.target);
+    controls.update();
+  });
 
   let pressed = null;
   let pointer = null;
@@ -279,7 +297,10 @@ export function createScene(view, { onPick, onHover, onFrame }) {
       else hiddenLayers.add(layer);
       parts.forEach(paint);
     },
-    setPaused(on) { paused = on; },
+    setPaused(on) {
+      paused = on;
+      flight?.paused(on);
+    },
     setCalm(on) { calm = on; },
     anchor(system) {
       const point = new Vector3(...VIEWS[system].anchor).project(camera);

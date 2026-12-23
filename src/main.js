@@ -70,8 +70,8 @@ function trendChart(r) {
   const chart = svg('svg', { viewBox: '0 0 200 48', width: 200, height: 48, 'aria-hidden': 'true' },
     svg('polyline', { points: points.map((_, i) => `${x(i)},${y(i)}`).join(' ') }),
     ...points.map((_, i) => svg('circle', { cx: x(i), cy: y(i), r: 4 })));
-  const readings = points.map((p) => el('li', {}, `${formatDate(p.date)}: ${p.valueText ?? p.value} ${r.unit ?? ''}`));
-  return el('div', { className: 'trend' }, el('h4', {}, 'Trend'), chart, el('ul', {}, ...readings));
+  const readings = points.map((p) => el('li', {}, `${formatDate(p.date)}: ${printed({ ...p, unit: r.unit })}`));
+  return el('div', { className: 'trend' }, el('h4', {}, 'Trend'), points.some((p) => p.op) ? '' : chart, el('ul', {}, ...readings));
 }
 
 function explanationOf(r) {
@@ -173,6 +173,10 @@ function buildWelcome() {
 }
 
 function showSystem(system) {
+  if (system !== current) {
+    $('search').value = '';
+    $('filter').value = 'all';
+  }
   current = system;
   const doctor = system === 'doctor';
   $('report-title').textContent = titleOf(system);

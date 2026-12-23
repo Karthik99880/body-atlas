@@ -177,6 +177,9 @@ dt { color: var(--muted); }
   #welcome p { font-size: 0.85rem; line-height: 1.35; }
   #welcome > div { display: flex; gap: 8px; }
   #counts { margin: 6px 0; }
+  #tour { gap: 6px; }
+  #tour button { padding: 8px 10px; font-size: 0.9rem; }
+  #tour-step { min-width: 0; font-size: 0.85rem; }
   .tag { max-width: 36%; padding: 4px 7px; font-size: 0.75rem; }
   #report { border-left: 0; overflow: visible; }
 }
