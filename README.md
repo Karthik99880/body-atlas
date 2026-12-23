@@ -12,7 +12,7 @@ Real reports and photos go in `data/`, which is gitignored. This repo holds only
   "patient": { "displayName": "A.B.", "reportDate": "2026-11-02", "pages": 4 },
   "results": [{
     "id": "hb", "name": "Haemoglobin", "panel": "CBC",
-    "value": 11.2, "op": null, "unit": "g/dL",
+    "value": 11.2, "valueText": "11.2", "op": null, "unit": "g/dL",
     "range": { "low": 13, "high": 17, "text": "13-17" },
     "flag": "low", "system": "blood", "alsoAffects": ["whole-body"],
     "date": "2026-11-02", "page": 1,
@@ -22,6 +22,31 @@ Real reports and photos go in `data/`, which is gitignored. This repo holds only
 }
 ```
 `system` is one of `SYSTEMS`, `flag` is one of `FLAGS`; `value` is text for non-numeric findings.
+For numbers, `valueText` keeps the value exactly as printed, such as `41.0`.
+
+## Explanations shape (`src/content/explanations.json`)
+```json
+{
+  "hb": {
+    "aliases": ["Hemoglobin", "Hb"],
+    "measures": "What the test measures",
+    "suggests": { "low": "What a low result may suggest", "normal": "...", "high": "..." },
+    "higher": "What higher values can mean",
+    "lower": "What lower values can mean",
+    "step": "One practical step to improve or maintain it",
+    "goal": "Lab range compared with a personal treatment goal",
+    "habits": "Relevant habits",
+    "supplements": "Supplement evidence",
+    "risks": "Risks and cautions",
+    "clinician": "When to speak to a clinician",
+    "sources": [{ "title": "MedlinePlus: Hemoglobin Test", "url": "https://..." }]
+  }
+}
+```
+Keys are result ids. `suggests` needs text for each flag the test can have. `validateExplanations` checks the file.
+
+## Extractor (`src/extract/index.js`)
+`extractReport(pages)` takes a list of page texts and returns `{ report, unreadable, pageCounts }`.
 
 ## Who builds what
 - Claude: 3D scene, UI, doctor questions, WebGL fallback, single-file build, tests, integration

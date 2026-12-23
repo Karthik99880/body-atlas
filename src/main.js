@@ -37,7 +37,7 @@ function summarise(results) {
 }
 
 function resultRow(r) {
-  const value = [r.op, r.value, r.unit].filter((part) => part != null).join(' ');
+  const value = [r.op, r.valueText ?? r.value, r.unit].filter((part) => part != null).join(' ');
   const range = r.range?.text ? `Lab range ${r.range.text}` : 'No lab range given';
   return el('li', { className: `result ${r.flag}` },
     el('span', { className: 'name' }, r.name),
