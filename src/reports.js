@@ -16,8 +16,10 @@ function merge(old, added) {
   for (const r of added.results) {
     const testId = r.testId ?? r.id;
     const same = results.filter((other) => (other.testId ?? other.id) === testId);
-    if (same.some((other) => other.valueText === r.valueText && other.op === r.op && other.flag === r.flag
-      && (other.range?.text ?? '') === (r.range?.text ?? '') && sameUnit(other.unit, r.unit))) continue;
+    if (same.some((other) => other.value === r.value && other.valueText === r.valueText && other.op === r.op && other.flag === r.flag
+      && other.date === r.date && other.note === r.note && sameUnit(other.unit, r.unit)
+      && (other.range?.text ?? '') === (r.range?.text ?? '')
+      && JSON.stringify(other.history ?? []) === JSON.stringify(r.history ?? []))) continue;
     let n = 1;
     while (results.some((other) => other.id === (n > 1 ? `${testId}-${n}` : testId))) n++;
     results.push(n > 1 ? { ...r, id: `${testId}-${n}`, testId } : { ...r, id: testId });

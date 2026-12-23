@@ -1,9 +1,9 @@
 const height = (word) => word.bottom - word.top;
 const middle = (word) => (word.top + word.bottom) / 2;
 
-const goodUnit = /^(?:[x×]?10\^\d{1,2}\/[µμu]?L|[µμu]I?U\/mL)$/;
+const goodUnit = /^(?:[x×]?10\^\d{1,2}\/[µμu]?L|[pµμu]I?U\/mL)\.?$/i;
 
-export const tidyUnit = (text) => (goodUnit.test(text) ? text : text
+export const tidyUnit = (text) => (goodUnit.test(text) ? text.replace(/\.$/, '') : text
   .replace(/^[x×]?10[°"'*~7]?(\d)\/[pµμu]{1,2}L\.?$/i, 'x10^$1/µL')
   .replace(/^[pµμu][l1I]?[iI]?[uU]\/mL\.?$/, 'µIU/mL')
   .replace(/^Yo$/, '%').replace(/^Pg$/, 'pg')

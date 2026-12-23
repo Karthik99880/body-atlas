@@ -93,9 +93,17 @@ async function readPdf(file, onProgress) {
       await page.render({ canvas, canvasContext: context, viewport, intent: 'print' }).promise;
       const rows = hasText ? rowsOf(await pdfWords(page, viewport)) : [];
       const pictures = fnArray.some((code) => [OPS.paintImageXObject, OPS.paintInlineImageXObject, OPS.paintImageMaskXObject].includes(code));
-      const known = (list) => extractReport([list.map((row) => row.text).join('\n')]).sources.length;
-      const scan = !hasText || (pictures && !known(rows)) ? await ocr(canvas, report) : null;
-      sheets.push(scan && (!hasText || known(scan.rows)) ? scan : { rows, picture: await pictureOf(canvas), scanned: false });
+      const inspect = (list) => extractReport([list.map((row) => row.text).join('\n')]);
+      const text = hasText && pictures ? inspect(rows) : null;
+      const scan = !hasText || (text && !text.sources.length) ? await ocr(canvas, report) : null;
+      const found = scan && hasText && inspect(scan.rows);
+      const likely = (read) => read.unreadable.some((u) => u.likely);
+      if (scan && (!hasText || found.sources.length || (likely(found) && !likely(text)))) {
+        sheets.push(scan);
+      } else {
+        if (scan) URL.revokeObjectURL(scan.picture.url);
+        sheets.push({ rows, picture: await pictureOf(canvas), scanned: false });
+      }
       page.cleanup();
     }
     return sheets;

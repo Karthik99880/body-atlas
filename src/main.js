@@ -144,7 +144,7 @@ const CHANGE_GROUPS = [
   ['outside', 'Outside the range both times'],
   ['other', 'Other changes'],
   ['units', 'Not compared, because the units differ'],
-  ['unmatched', 'Not in your earlier reports'],
+  ['unmatched', 'No earlier reading to compare'],
 ];
 
 function renderChanges() {
@@ -154,13 +154,13 @@ function renderChanges() {
   if (first) groups.unmatched = [];
   groups.unmatched.sort((a, b) => isOutside(b.now) - isOutside(a.now));
   $('report-summary').textContent = first ? 'This is your earliest report. Move the date slider to a later one to compare.'
-    : `${compared} changed or still outside, ${groups.unmatched.length} new, the rest unchanged`;
-  const row = ({ now, before }) => el('li', {},
+    : `${compared} changed or still outside · ${groups.unmatched.length} without an earlier reading · ${groups.units.length} with different units`;
+  const row = ({ now, before }) => el('li', { className: now.flag },
     el('button', { type: 'button', onclick: () => { showSystem(now.system); openResult(now.id); } },
       el('strong', {}, now.name),
-      before ? el('span', {}, `${printed(before)} on ${formatDate(before.date)}`) : '',
-      el('span', {}, `${printed(now)} on ${formatDate(now.date)}`),
-      el('small', {}, FLAG_LABELS[now.flag])));
+      el('span', {}, `Selected: ${printed(now)} on ${formatDate(now.date)}`),
+      el('small', { className: 'flag' }, FLAG_LABELS[now.flag]),
+      before ? el('small', {}, `Earlier: ${printed(before)} on ${formatDate(before.date)}`) : ''));
   $('changes').replaceChildren(
     ...CHANGE_GROUPS.flatMap(([key, title]) => (groups[key].length ? [el('h3', {}, title), el('ul', {}, ...groups[key].map(row))] : [])),
     compared ? el('p', {}, 'Labs can use different methods and ranges, so a small change may not mean anything. Ask your doctor about it.') : '');

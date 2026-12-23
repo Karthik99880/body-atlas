@@ -21,7 +21,12 @@ const pages = await pdfText(file).catch((error) => stop(`The PDF could not be re
 const blank = pages.flatMap((text, i) => (text.trim() ? [] : [i + 1]));
 if (blank.length === pages.length) stop('This PDF has no selectable text. Open scans and photos in Body Atlas itself.');
 
-const { report, unreadable, pageCounts } = extractReport(pages);
+const { report, unreadable, pageCounts, names, sources } = extractReport(pages);
+if (names.length > 1) stop('Multiple patient names found. Separate the reports or check them in Body Atlas.');
+if (sources.some((s) => s.clash)) stop('A printed flag disagrees with its range. Check the report in Body Atlas.');
+if (givenDate && (!Number.isFinite(Date.parse(givenDate)) || new Date(givenDate).toISOString().slice(0, 10) !== givenDate)) {
+  stop('Use a valid calendar date for --date.');
+}
 if (name) report.patient.displayName = name;
 
 console.log(`Found ${report.results.length} results`);

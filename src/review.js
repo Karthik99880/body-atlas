@@ -60,19 +60,30 @@ export function reviewReport({ name, sheets, report, unreadable, sources }) {
     const decimals = (result.range?.text.match(/^(\d+\.?\d*)\s*[-–]\s*(\d+\.?\d*)$/) ?? []).slice(1).map((n) => n.includes('.'));
     const { low, high } = result.range ?? {};
     const farOff = typeof result.value === 'number' && ((high && result.value > high * 3) || (low && result.value < low / 3));
-    const unsure = sheet?.scanned && (farOff || sheet.rows[line]?.confidence < 75 || result.unit === 'pg/dL' || (decimals.length && decimals[0] !== decimals[1]));
+    const unsure = sheet?.scanned && (farOff || sheet.rows[line]?.confidence < 75 || /^p(?:i?u\/ml|g\/dl)$/i.test(result.unit ?? '') || (decimals.length && decimals[0] !== decimals[1]));
     const row = { tick, result };
     let base = result;
-    let choice = clash ? el('select', { onchange: () => { show(); refresh(); } },
+    const fields = () => ({ valueText: value.input.value, unit: unit.input.value, range: range.input.value });
+    if (clash === undefined) {
+      const expected = amend({ id: result.testId ?? result.id }, fields())?.flag;
+      if (expected && expected !== 'unclassified' && ['low', 'normal', 'high'].includes(result.flag) && expected !== result.flag) clash = expected;
+    }
+    let choice = clash ? el('select', { onchange: () => { tick.checked = false; show(); refresh(); } },
+      el('option', { value: '', disabled: true, selected: true }, 'Choose a flag'),
       el('option', { value: result.flag }, `${FLAG_LABELS[result.flag]} (printed)`),
       el('option', { value: clash }, `${FLAG_LABELS[clash]} (from the range)`)) : null;
     const show = () => {
-      const next = amend(base, { valueText: value.input.value, unit: unit.input.value, range: range.input.value });
-      if (next && choice) next.flag = choice.value;
+      const next = amend(base, fields());
+      if (!choice && clash && next && next.valueText === base.valueText && next.op === base.op && next.range?.text === base.range?.text) {
+        choice = clashBox.querySelector('select');
+        choice.value = '';
+        item.append(clashBox);
+      }
+      if (next && choice) next.flag = choice.value || 'unclassified';
       row.result = next;
       flag.textContent = next ? FLAG_LABELS[next.flag] : 'Can\'t be read. Fix the result or range.';
       item.className = `check ${next?.flag ?? 'broken'}`;
-      tick.disabled = !next;
+      tick.disabled = !next || Boolean(choice && !choice.value);
       return next;
     };
     const remove = el('button', { type: 'button', onclick: () => {
@@ -170,7 +181,13 @@ export function reviewReport({ name, sheets, report, unreadable, sources }) {
   dialog.scrollTop = 0;
   return new Promise((done) => {
     $('review-cancel').onclick = () => dialog.close('');
-    $('review-save').onclick = () => dialog.close('save');
+    $('review-save').onclick = () => {
+      const left = $('review-missed').childElementCount;
+      const issues = unreadable.filter(isWarning).map(({ page, reason }) => `Page ${page}: ${reason}`);
+      if (empty.length) issues.push(`Pages without results: ${empty.join(', ')}`);
+      if (left) issues.push(`Possible results left out: ${left}`);
+      if (!issues.length || window.confirm([...issues, 'Add the checked results anyway?'].join('\n'))) dialog.close('save');
+    };
     dialog.onclose = () => {
       for (const sheet of sheets) URL.revokeObjectURL(sheet.picture.url);
       if (dialog.returnValue !== 'save') return done(null);
