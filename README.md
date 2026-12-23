@@ -22,7 +22,7 @@ Real reports and photos go in `data/`, which is gitignored. This repo holds only
 }
 ```
 `system` is one of `SYSTEMS`, `flag` is one of `FLAGS`; `value` is text for non-numeric findings.
-For numbers, `valueText` keeps the value exactly as printed, such as `41.0`.
+For numbers, `valueText` keeps the value exactly as printed, such as `41.0`. `history` readings can carry it too.
 
 ## Explanations shape (`src/content/explanations.json`)
 ```json
@@ -57,4 +57,5 @@ Keys are result ids. `suggests` needs text for each flag the test can have. `val
 ```
 npm install
 npm run dev
+npm test
 ```

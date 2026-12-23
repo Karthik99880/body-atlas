@@ -77,13 +77,17 @@ nav button[aria-pressed='true'] { background: var(--panel); border-color: var(--
 #report-summary { color: var(--muted); }
 
 #results { list-style: none; padding: 0; margin-top: 12px; }
-.result {
+.result { border-top: 1px solid var(--line); }
+.result summary {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 2px 12px;
   padding: 12px 0;
-  border-top: 1px solid var(--line);
+  cursor: pointer;
 }
+.result summary::-webkit-details-marker { display: none; }
+.name::before { content: '+'; display: inline-block; width: 16px; color: var(--cyan); }
+details[open] .name::before { content: '−'; }
 .value { font-size: 1.15rem; grid-column: 1 / -1; overflow-wrap: anywhere; }
 .result small { grid-column: 1 / -1; }
 .flag { color: var(--muted); font-size: 0.85rem; }
@@ -103,3 +107,40 @@ dt { color: var(--muted); }
   #stage { height: 50dvh; min-height: 280px; }
   #report { border-left: 0; overflow: visible; }
 }
+
+[hidden] { display: none !important; }
+
+#controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin-top: 12px; }
+#controls label { color: var(--muted); font-size: 0.85rem; }
+#controls input, #controls select {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px;
+}
+
+#linked { margin-top: 24px; }
+#linked h3 { margin: 0; }
+#linked-results { list-style: none; padding: 0; margin-top: 12px; }
+
+.marker { grid-column: 1 / -1; position: relative; height: 8px; margin: 8px 0; border-radius: 4px; background: var(--line); }
+.band { position: absolute; inset-block: 0; border-radius: 4px; background: #2f8f9d; }
+.pin { position: absolute; top: -4px; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: var(--text); }
+.low .pin, .high .pin { background: var(--amber); }
+
+.explain { padding: 4px 0 16px; }
+.explain h4 { margin: 14px 0 2px; color: var(--cyan); font-size: 0.95rem; }
+.explain ul { padding-left: 20px; }
+.explain a { color: var(--cyan); }
+.trend svg { display: block; }
+.trend polyline { fill: none; stroke: var(--cyan); stroke-width: 2; }
+.trend circle { fill: var(--cyan); }
+
+#doctor { margin-top: 12px; }
+#doctor li { margin: 10px 0; }
+#doctor ol, #doctor ul { padding-left: 22px; }
+.empty { padding: 16px 0; color: var(--muted); }

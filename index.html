@@ -26,8 +26,24 @@
 
     <section id="report" aria-labelledby="report-title" tabindex="0">
       <h2 id="report-title"></h2>
-      <p id="report-summary"></p>
+      <p id="report-summary" role="status"></p>
+      <div id="controls">
+        <label>Search <input id="search" type="search" placeholder="Test name" autocomplete="off"></label>
+        <label>Show
+          <select id="filter">
+            <option value="all">All</option>
+            <option value="outside">Outside range</option>
+            <option value="normal">In range</option>
+            <option value="unclassified">Unclassified</option>
+          </select>
+        </label>
+      </div>
       <ul id="results"></ul>
+      <div id="linked" hidden>
+        <h3>Also linked to this system</h3>
+        <ul id="linked-results"></ul>
+      </div>
+      <div id="doctor" hidden></div>
     </section>
 
     <footer>Not medical advice. Check every result with a clinician.</footer>
