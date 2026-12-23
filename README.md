@@ -1,34 +1,88 @@
 # Body Atlas
 
-An offline 3D tour of a lab report (Three.js + GSAP), built as one `BodyAtlas.html`.
-Illustrative anatomy only. Not medical advice; check every result with a clinician.
+Body Atlas turns a lab report PDF into a guided 3D tour of the body. Everything ends up in one HTML file that opens offline, so your results stay on your own computer.
 
-## Open it
-Double-click `dist/BodyAtlas.html`. It needs no internet or installation. This copy holds the made-up sample report.
+![Body Atlas showing a translucent 3D body beside a list of lab results](docs/overview.jpg)
+
+> **Not medical advice.** The anatomy is illustrative, not a scan. The explanations cite public sources but haven't been reviewed by a clinician. Check every result with one.
+
+## What it does
+- Shows a 3D body you can rotate and zoom, with organs, a skeleton, blood flow, a heartbeat and breathing
+- Offers a guided tour, or lets you explore by clicking an organ or its label
+- Puts each value beside the lab's range, with trends when the report has earlier readings
+- Explains 50 common blood and urine tests in plain English, with sources
+- Lets you search and filter results, and lists questions to take to your doctor
+- Has layers, isolate, pause, reduced motion and optional narration using voices on your device
+- Falls back to a clickable 2D body when 3D isn't available
+
+![Close-up of the heart with cholesterol results pointing to it](docs/heart.jpg)
+
+## Try it with the sample report
+You need [Git](https://git-scm.com) and [Node.js](https://nodejs.org) 22.12 or newer.
+
+```
+git clone https://github.com/Karthik99880/body-atlas.git
+cd body-atlas
+npm install
+npm run build
+```
+
+Open `dist/BodyAtlas.html` in your browser. The patient and results in it are made up.
 
 ## Use your own report
-Private files stay in `body-atlas-private` in your user folder, because this project folder is inside OneDrive and could sync.
-Set the `BODY_ATLAS_PRIVATE` environment variable to use another folder.
+You also need [Python 3](https://www.python.org) with PyMuPDF: `pip install pymupdf`
 
-1. Install Python's PDF reader once: `pip install pymupdf`
-2. Run `npm run extract -- "path/to/report.pdf" "Name or initials"` and compare the page counts and unused lines with your report.
-3. Run it again with `--checked` at the end to save `report.json`. Add or correct any result there by hand.
-4. Optional: put `portrait.jpg` or `portrait.png` in the same folder.
-5. Run `npm run build:private`, then open `BodyAtlas.html` in that folder.
+1. Read the PDF. This saves nothing if any line wasn't used, so you can check it first.
+   ```
+   npm run extract -- "path/to/report.pdf" "Name or initials"
+   ```
+2. Compare the page counts and unused lines with your report. Then save it:
+   ```
+   npm run extract -- "path/to/report.pdf" "Name or initials" --checked
+   ```
+3. Optional: add `portrait.jpg` or `portrait.png` to the `body-atlas-private` folder in your user folder.
+4. Build your copy, then open `BodyAtlas.html` in that same folder:
+   ```
+   npm run build:private
+   ```
 
-## Limits
-- Scanned reports and photos can't be read yet. The PDF needs selectable text.
-- Only the 50 tests in `src/content/explanations.json` are recognised. Other lines are listed, not guessed.
-- Explanations come from cited public sources but haven't been reviewed by a clinician.
-- The anatomy is illustrative and built in code. It is not medically exact.
-- Narration needs an English voice installed on the device. Online voices are never used.
-- Source links need internet when clicked.
+To correct a result, edit `report.json` in that folder and build again.
+
+To practise first, use `samples/2-messy-text.pdf`, which is made up.
 
 ## Privacy
-Real reports and photos never belong in this repo. The reports here are made up: `src/data/sample-report.json` and the PDFs in `samples/`.
-Rebuild the PDFs with `python samples/make_reports.py` (needs `pymupdf` and `pillow`).
+- Reading the PDF, building and viewing all happen on your computer. The app makes no network requests unless you click a source link.
+- Private files go in `body-atlas-private`, outside the project, so they aren't committed by accident. Set the `BODY_ATLAS_PRIVATE` environment variable to use another folder, and avoid ones that sync to the cloud.
+- `BodyAtlas.html` built from your report contains your results. Share it only with people you trust.
+- Please don't attach real reports to GitHub issues.
 
-## Data shape (`src/data/schema.js`)
+## Limits
+- The PDF needs selectable text. Scans and photos can't be read yet.
+- Only the 50 tests in `src/content/explanations.json` are recognised. Other lines are listed, not guessed.
+- Lab layouts vary, so always compare the extracted results with your report.
+- Dates like `03/11/2026` are read day first.
+- Narration needs an English voice installed on the device.
+
+## For developers
+```
+npm run dev
+npm test
+```
+
+| Path | What it holds |
+|---|---|
+| `src/main.js` | Report panel, search, explanations and doctor questions |
+| `src/stage.js` | Tour, result tags, toolbar and narration |
+| `src/scene/` | 3D body, organ surfaces, camera and the 2D fallback |
+| `src/results.js` | Range markers, trends, ordering and wording |
+| `src/extract/` | Turns report text into data |
+| `src/content/` | Test explanations and the tour script |
+| `scripts/` | Reads a PDF and saves your private report |
+| `samples/` | Made-up PDFs. Rebuild with `python samples/make_reports.py` (needs `pymupdf` and `pillow`) |
+
+Built with [Three.js](https://threejs.org), [GSAP](https://gsap.com) and [Vite](https://vite.dev).
+
+### Report data (`src/data/schema.js`)
 ```json
 {
   "patient": { "displayName": "A.B.", "reportDate": "2026-11-02", "pages": 4 },
@@ -46,7 +100,7 @@ Rebuild the PDFs with `python samples/make_reports.py` (needs `pymupdf` and `pil
 `system` is one of `SYSTEMS`, `flag` is one of `FLAGS`; `value` is text for non-numeric findings.
 For numbers, `valueText` keeps the value exactly as printed, such as `41.0`. `history` readings can carry it too.
 
-## Explanations shape (`src/content/explanations.json`)
+### Explanations (`src/content/explanations.json`)
 ```json
 {
   "hb": {
@@ -67,22 +121,9 @@ For numbers, `valueText` keeps the value exactly as printed, such as `41.0`. `hi
 ```
 Keys are result ids. `suggests` needs text for each flag the test can have. `validateExplanations` checks the file.
 
-## Extractor (`src/extract/index.js`)
+### Extractor (`src/extract/index.js`)
 `extractReport(pages)` takes a list of page texts and returns `{ report, unreadable, pageCounts }`.
 A printed flag is always kept. If the lab printed a range but no flag, the value is compared with that range.
 A test that appears more than once gets a unique `id`, and `testId` keeps the original for its explanation.
 
 Dates can be `2026-11-02`, `02-Nov-2026` or `02/11/2026`, which is read day first and saved as `2026-11-02`.
-
-## Who builds what
-- Claude: 3D scene, UI, doctor questions, WebGL fallback, single-file build, tests, integration
-- T3 (Astra): report extraction, per-test explanations, wording review
-- Karthik: approves each phase, runs the real report locally
-
-## Run it
-```
-npm install
-npm run dev
-npm test
-npm run build
-```
