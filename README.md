@@ -127,3 +127,6 @@ A printed flag is always kept. If the lab printed a range but no flag, the value
 A test that appears more than once gets a unique `id`, and `testId` keeps the original for its explanation.
 
 Dates can be `2026-11-02`, `02-Nov-2026` or `02/11/2026`, which is read day first and saved as `2026-11-02`.
+
+## Licence
+[MIT](LICENSE)
