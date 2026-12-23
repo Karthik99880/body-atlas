@@ -1,0 +1,1645 @@
+{
+  "hb": {
+    "aliases": [
+      "Haemoglobin",
+      "Hemoglobin",
+      "Hb",
+      "Hgb"
+    ],
+    "measures": "Haemoglobin is the iron-rich protein in red blood cells that carries oxygen.",
+    "suggests": {
+      "low": "Less haemoglobin may mean less oxygen reaches tissues.",
+      "normal": "The concentration is typical for this lab.",
+      "high": "Fluid loss can concentrate haemoglobin.",
+      "abnormal": "Blood loss and fluid changes can affect haemoglobin in different directions.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "High altitude or lung problems can also raise the level.",
+    "lower": "Blood loss or a shortage of iron or vitamin B12 can lower it.",
+    "step": "Mention any heavy periods or other bleeding at your visit.",
+    "goal": "The lab interval is a guide. A suitable level depends on age, health and why the test was ordered.",
+    "habits": "Beans and leafy greens can add iron to meals.",
+    "supplements": "Iron can help with iron deficiency. Low haemoglobin alone cannot confirm it.",
+    "risks": "Iron tablets can cause stomach upset. Check the cause of low haemoglobin first.",
+    "clinician": "Discuss persistent tiredness, dizziness or shortness of breath promptly.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Hemoglobin Test",
+        "url": "https://medlineplus.gov/lab-tests/hemoglobin-test/"
+      },
+      {
+        "title": "Iron deficiency anaemia - NHS",
+        "url": "https://www.nhs.uk/conditions/iron-deficiency-anaemia/"
+      }
+    ]
+  },
+  "rbc": {
+    "aliases": [
+      "Red blood cell count",
+      "RBC",
+      "Erythrocyte count"
+    ],
+    "measures": "The number of oxygen-carrying red cells in a volume of blood.",
+    "suggests": {
+      "low": "Fewer cells can follow blood loss.",
+      "normal": "The number of red cells is in range.",
+      "high": "There may be more red cells or less fluid around them.",
+      "abnormal": "Compare the number of red cells with the amount of haemoglobin they carry.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Dehydration or long-term lung problems can raise the count.",
+    "lower": "Anaemia, poor nutrition and kidney problems can reduce it.",
+    "step": "Compare the count with haemoglobin and packed cell volume.",
+    "goal": "The range describes cell numbers. A personal plan also considers oxygen delivery and symptoms.",
+    "habits": "Smoking can affect the lungs and the red cell count.",
+    "supplements": "Iron helps when iron is lacking. A cell count cannot tell whether extra iron would help.",
+    "risks": "A count alone cannot show how much haemoglobin the cells carry.",
+    "clinician": "Ask about repeated changes or new fatigue or dizziness.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Red Blood Cell (RBC) Count",
+        "url": "https://medlineplus.gov/lab-tests/red-blood-cell-rbc-count/"
+      },
+      {
+        "title": "Vitamins and minerals - Iron - NHS",
+        "url": "https://www.nhs.uk/conditions/vitamins-and-minerals/iron/"
+      }
+    ]
+  },
+  "pcv": {
+    "aliases": [
+      "Haematocrit",
+      "Hematocrit",
+      "PCV",
+      "Hct"
+    ],
+    "measures": "The percentage of blood volume taken up by red cells.",
+    "suggests": {
+      "low": "Red cells make up a smaller share of the sample.",
+      "normal": "The red cell share is within the lab interval.",
+      "high": "Red cells take up a larger share, sometimes from dehydration.",
+      "abnormal": "Consider recent fluid loss and bleeding when looking at a change in this percentage.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Less fluid in the bloodstream can raise this percentage without making new cells.",
+    "lower": "Blood loss or reduced red cell production can bring it down.",
+    "step": "Tell the clinician about recent fluid loss or bleeding.",
+    "goal": "The expected percentage varies with age and altitude. A personal goal depends on the cause of any change.",
+    "habits": "Smoking and living at altitude can affect the reading.",
+    "supplements": "Iron may help a confirmed shortage. PCV alone cannot show that iron is needed.",
+    "risks": "Fluid changes can make comparisons between samples misleading.",
+    "clinician": "Discuss a persistent change, especially with weakness or breathlessness.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Hematocrit Test",
+        "url": "https://medlineplus.gov/lab-tests/hematocrit-test/"
+      },
+      {
+        "title": "Vitamins and minerals - Iron - NHS",
+        "url": "https://www.nhs.uk/conditions/vitamins-and-minerals/iron/"
+      }
+    ]
+  },
+  "mcv": {
+    "aliases": [
+      "Mean corpuscular volume",
+      "Mean cell volume"
+    ],
+    "measures": "The average size of a red blood cell.",
+    "suggests": {
+      "low": "Small cells can occur with low iron or an inherited blood trait.",
+      "normal": "Average cell size is typical. The cell count may still differ.",
+      "high": "Large cells can occur with a shortage of certain B vitamins.",
+      "abnormal": "Whether the cells are small or large helps narrow down possible causes.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Vitamin B12 or folate deficiency and liver problems can enlarge cells.",
+    "lower": "Iron deficiency and thalassaemia can both produce small cells.",
+    "step": "Read MCV beside haemoglobin and RDW.",
+    "goal": "The interval helps sort out patterns of anaemia. Cell size alone rarely sets a treatment goal.",
+    "habits": "Mention any limits on your diet when discussing a possible vitamin shortage.",
+    "supplements": "Iron and B vitamins address different deficiencies. MCV alone cannot select one.",
+    "risks": "An average may hide a mixture of small and large cells.",
+    "clinician": "Ask about persistent changes, particularly if haemoglobin is low.",
+    "sources": [
+      {
+        "title": "MedlinePlus: MCV (Mean Corpuscular Volume)",
+        "url": "https://medlineplus.gov/lab-tests/mcv-mean-corpuscular-volume/"
+      },
+      {
+        "title": "MedlinePlus: Red Blood Cell (RBC) Indices",
+        "url": "https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/"
+      }
+    ]
+  },
+  "mch": {
+    "aliases": [
+      "Mean corpuscular haemoglobin",
+      "Mean corpuscular hemoglobin",
+      "Mean cell haemoglobin"
+    ],
+    "measures": "The average amount of haemoglobin in one red cell.",
+    "suggests": {
+      "low": "Each cell carries less haemoglobin on average.",
+      "normal": "The amount per cell is typical.",
+      "high": "Each cell carries more haemoglobin on average.",
+      "abnormal": "A change in the haemoglobin per cell may follow a change in cell size.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Large cells can hold more haemoglobin, as in some B vitamin deficiencies.",
+    "lower": "Iron deficiency can limit the haemoglobin each cell makes.",
+    "step": "Compare MCH with cell size on the same blood count.",
+    "goal": "This interval describes one cell. Care depends on the full blood count and the underlying cause.",
+    "habits": "Include iron sources such as beans or fortified cereals in meals.",
+    "supplements": "Iron may help confirmed iron deficiency. A low MCH alone is insufficient evidence.",
+    "risks": "A higher amount per cell does not guarantee enough haemoglobin overall.",
+    "clinician": "Discuss a change alongside low haemoglobin or ongoing fatigue.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Red Blood Cell (RBC) Indices",
+        "url": "https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/"
+      },
+      {
+        "title": "Vitamins and minerals - Iron - NHS",
+        "url": "https://www.nhs.uk/conditions/vitamins-and-minerals/iron/"
+      }
+    ]
+  },
+  "mchc": {
+    "aliases": [
+      "Mean corpuscular haemoglobin concentration",
+      "Mean corpuscular hemoglobin concentration"
+    ],
+    "measures": "How concentrated haemoglobin is inside red blood cells.",
+    "suggests": {
+      "low": "The red cells contain less haemoglobin for their size.",
+      "normal": "Haemoglobin concentration inside the cells is typical.",
+      "high": "An unusual concentration can reflect a change in red cell shape.",
+      "abnormal": "The concentration of haemoglobin inside cells can change with cell shape or iron supply.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Some inherited cell shapes or faster red cell breakdown can raise MCHC.",
+    "lower": "Iron deficiency or thalassaemia can make cells look paler.",
+    "step": "Ask how the blood smear compares with this result.",
+    "goal": "The lab compares concentrations. The care plan depends on why the cells look different.",
+    "habits": "A varied diet with iron-rich foods helps supply iron for haemoglobin.",
+    "supplements": "Iron can help a deficiency but cannot change an inherited cell shape.",
+    "risks": "Several conditions share the same low result.",
+    "clinician": "Ask about an unexpected high value or a low one with symptoms of anaemia.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Red Blood Cell (RBC) Indices",
+        "url": "https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/"
+      },
+      {
+        "title": "Vitamins and minerals - Iron - NHS",
+        "url": "https://www.nhs.uk/conditions/vitamins-and-minerals/iron/"
+      }
+    ]
+  },
+  "rdw": {
+    "aliases": [
+      "Red cell distribution width",
+      "RDW",
+      "Red blood cell distribution width"
+    ],
+    "measures": "How much red blood cells differ in size from one another.",
+    "suggests": {
+      "low": "The cells are very similar in size, usually of little concern.",
+      "normal": "The spread of sizes is typical.",
+      "high": "There is more variation in cell size than usual.",
+      "abnormal": "Look at the spread of cell sizes together with the average size, reported as MCV.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "A wider spread can accompany some types of anaemia.",
+    "lower": "Uniform cells can still be small or large. Check MCV for average size.",
+    "step": "Compare RDW, MCV and haemoglobin from the same sample.",
+    "goal": "The range describes variation. There is usually no separate target for RDW.",
+    "habits": "Mention recent bleeding and any limits on what you eat.",
+    "supplements": "RDW alone gives no good evidence for choosing an iron or vitamin supplement.",
+    "risks": "A normal spread cannot rule out anaemia.",
+    "clinician": "Ask about high RDW with low haemoglobin or persistent weakness.",
+    "sources": [
+      {
+        "title": "MedlinePlus: RDW (Red Cell Distribution Width)",
+        "url": "https://medlineplus.gov/lab-tests/rdw-red-cell-distribution-width/"
+      },
+      {
+        "title": "MedlinePlus: Red Blood Cell (RBC) Indices",
+        "url": "https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/"
+      }
+    ]
+  },
+  "wbc": {
+    "aliases": [
+      "White blood cell count",
+      "WBC",
+      "Total leukocyte count",
+      "TLC",
+      "White blood count"
+    ],
+    "measures": "The total number of white blood cells that help fight infection.",
+    "suggests": {
+      "low": "There may be fewer immune cells available to fight germs.",
+      "normal": "The total is typical. The mix of cells can still vary.",
+      "high": "An infection or inflammation can raise the count.",
+      "abnormal": "Changes in the total can come from different white cell types. The differential count can help.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Stress, smoking and some medicines can also raise it.",
+    "lower": "Some infections and treatments can slow cell production in the bone marrow.",
+    "step": "Look at which type of white cell changed on the differential count.",
+    "goal": "The lab range is a comparison. Monitoring during treatment may use different safety limits.",
+    "habits": "Keep track of recent illness, stress and smoking when comparing tests.",
+    "supplements": "There is no good evidence for choosing an immune supplement from this count alone.",
+    "risks": "A high count cannot identify the germ or prove an infection.",
+    "clinician": "Get prompt advice for fever with a low count, particularly during cancer treatment.",
+    "sources": [
+      {
+        "title": "MedlinePlus: White Blood Count (WBC)",
+        "url": "https://medlineplus.gov/lab-tests/white-blood-count-wbc/"
+      },
+      {
+        "title": "Low white blood cell count - NHS",
+        "url": "https://www.nhs.uk/conditions/low-white-blood-cell-count/"
+      }
+    ]
+  },
+  "neut": {
+    "aliases": [
+      "Neutrophil percentage",
+      "Neutrophils %",
+      "Polymorphs"
+    ],
+    "measures": "The share of white cells that are neutrophils, which help fight germs.",
+    "suggests": {
+      "low": "The share may fall during a viral illness or as other cells increase.",
+      "normal": "Neutrophils make up a typical share of white cells.",
+      "high": "A recent infection or stress may increase this share.",
+      "abnormal": "Check the actual number of neutrophils before judging infection risk from the percentage.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "A rise can be temporary during an acute illness.",
+    "lower": "The actual number may still be adequate even with a low percentage.",
+    "step": "Ask for the absolute neutrophil count if this percentage looks low.",
+    "goal": "The percentage range describes the mix. Infection precautions depend more on the actual count.",
+    "habits": "Regular handwashing helps limit exposure to germs.",
+    "supplements": "There is no good evidence for a supplement to adjust this percentage alone.",
+    "risks": "A very low absolute count can make infections more serious.",
+    "clinician": "Seek urgent advice for fever or chills with known low neutrophil counts.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Blood differential test",
+        "url": "https://medlineplus.gov/ency/article/003657.htm"
+      },
+      {
+        "title": "Low white blood cell count - NHS",
+        "url": "https://www.nhs.uk/conditions/low-white-blood-cell-count/"
+      }
+    ]
+  },
+  "lymph": {
+    "aliases": [
+      "Lymphocyte percentage",
+      "Lymphocytes %",
+      "Lymphs"
+    ],
+    "measures": "The share of white cells that are lymphocytes, which help fight viruses and other infections.",
+    "suggests": {
+      "low": "A smaller share can occur with steroid medicines or a rise in other cells.",
+      "normal": "Lymphocytes make up a typical share.",
+      "high": "Some viral infections can increase the share.",
+      "abnormal": "Compare the lymphocyte share with the total white count and recent illnesses.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "A rise can be part of the immune response to infection.",
+    "lower": "A drop in percentage may simply reflect more neutrophils.",
+    "step": "Read the percentage alongside the total white count and absolute lymphocyte count.",
+    "goal": "The interval describes proportions. A personal assessment depends on actual numbers and symptoms.",
+    "habits": "Note recent illnesses and keep a list of medicines including steroids.",
+    "supplements": "There is no good evidence for an immune booster based on this percentage.",
+    "risks": "The percentage alone cannot measure immunity.",
+    "clinician": "Discuss lasting changes, repeated infections or swollen glands.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Blood Differential",
+        "url": "https://medlineplus.gov/lab-tests/blood-differential/"
+      },
+      {
+        "title": "MedlinePlus: Blood differential test",
+        "url": "https://medlineplus.gov/ency/article/003657.htm"
+      }
+    ]
+  },
+  "mono": {
+    "aliases": [
+      "Monocyte percentage",
+      "Monocytes %",
+      "Monos"
+    ],
+    "measures": "The share of white cells that are monocytes, which clear germs and damaged cells.",
+    "suggests": {
+      "low": "A lower share may reflect an increase in another type of white cell.",
+      "normal": "The monocyte share is typical.",
+      "high": "Some infections can increase this share.",
+      "abnormal": "Check whether the number of monocytes changed or only their share of all white cells.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "A rise may accompany a viral infection or a longer-lasting infection.",
+    "lower": "A small percentage alone says little about how many monocytes are present.",
+    "step": "Compare with the actual count if the report includes it.",
+    "goal": "The lab range describes the mix. There is usually no separate percentage goal.",
+    "habits": "Keep track of recent infections and when symptoms began.",
+    "supplements": "There is no good evidence for supplements to target this percentage.",
+    "risks": "The same change can occur with different illnesses.",
+    "clinician": "Ask about repeated elevations or ongoing fever.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Blood Differential",
+        "url": "https://medlineplus.gov/lab-tests/blood-differential/"
+      },
+      {
+        "title": "MedlinePlus: Blood differential test",
+        "url": "https://medlineplus.gov/ency/article/003657.htm"
+      }
+    ]
+  },
+  "eos": {
+    "aliases": [
+      "Eosinophil percentage",
+      "Eosinophils %",
+      "Eos"
+    ],
+    "measures": "The percentage of white cells involved in allergic responses and defence against some parasites.",
+    "suggests": {
+      "low": "The share can fall as other white cells increase.",
+      "normal": "The eosinophil share is typical.",
+      "high": "Allergies are one possible reason for a larger share.",
+      "abnormal": "Ask how the actual number of eosinophils fits with any allergy symptoms.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Some parasitic infections can also increase eosinophils.",
+    "lower": "A small share alone may have little significance if the actual count is typical.",
+    "step": "Write down whether symptoms coincide with specific exposures.",
+    "goal": "The percentage is a reference. A clinician may use the actual number and symptoms to guide care.",
+    "habits": "Keep a record of allergy triggers and recent travel.",
+    "supplements": "There is no good evidence to choose a supplement from this percentage.",
+    "risks": "A high share alone cannot identify an allergy or a parasite.",
+    "clinician": "Discuss persistent elevations, especially with a rash or breathing symptoms.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Blood Differential",
+        "url": "https://medlineplus.gov/lab-tests/blood-differential/"
+      },
+      {
+        "title": "MedlinePlus: Blood differential test",
+        "url": "https://medlineplus.gov/ency/article/003657.htm"
+      }
+    ]
+  },
+  "baso": {
+    "aliases": [
+      "Basophil percentage",
+      "Basophils %",
+      "Basos"
+    ],
+    "measures": "The share of white cells that are basophils, which take part in allergic reactions.",
+    "suggests": {
+      "low": "Basophils are scarce and can make up a very small share.",
+      "normal": "A small proportion is expected.",
+      "high": "A higher share can accompany an allergic reaction.",
+      "abnormal": "Even a small change in basophil numbers can shift this percentage.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "A change in other white cell numbers can affect this percentage too.",
+    "lower": "A recent infection can lower the share. Zero may fall within the lab range.",
+    "step": "Check the total white count before drawing conclusions.",
+    "goal": "The lab interval allows for very few cells. There is no routine goal to raise this percentage.",
+    "habits": "Note any recent allergy symptoms when comparing blood counts.",
+    "supplements": "There is no good evidence for a supplement to increase basophils on its own.",
+    "risks": "A percentage change may look large when the starting number is tiny.",
+    "clinician": "Ask about a sustained rise or other unusual blood counts.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Blood Differential",
+        "url": "https://medlineplus.gov/lab-tests/blood-differential/"
+      },
+      {
+        "title": "MedlinePlus: Blood differential test",
+        "url": "https://medlineplus.gov/ency/article/003657.htm"
+      }
+    ]
+  },
+  "plt": {
+    "aliases": [
+      "Platelets",
+      "PLT",
+      "Thrombocyte count"
+    ],
+    "measures": "The number of platelets, small blood components that help stop bleeding.",
+    "suggests": {
+      "low": "A low count may increase bleeding risk.",
+      "normal": "The platelet count falls in the usual range.",
+      "high": "A high count can occur during an infection.",
+      "abnormal": "A low count can affect bleeding risk and a high count can sometimes affect clotting risk.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Some forms of high platelet count can increase clot risk.",
+    "lower": "Viral illness, some immune conditions or a B12 shortage can reduce counts.",
+    "step": "Make a note of new bruising or bleeding and when it began.",
+    "goal": "The lab range describes numbers. Safe levels for a procedure depend on individual bleeding risk.",
+    "habits": "Keep an updated list of medicines that may affect clotting.",
+    "supplements": "A low count alone cannot show whether B12 or any supplement would help.",
+    "risks": "The count cannot show how well platelets work.",
+    "clinician": "Report unexplained bleeding promptly. Seek emergency care for bleeding that will not stop.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Platelet Tests",
+        "url": "https://medlineplus.gov/lab-tests/platelet-tests/"
+      }
+    ]
+  },
+  "smear": {
+    "aliases": [
+      "Blood smear",
+      "Peripheral blood film",
+      "Blood film"
+    ],
+    "measures": "A microscope review of the size, shape, colour and appearance of blood cells.",
+    "suggests": {
+      "low": "A report of fewer cells needs the cell type and count for context.",
+      "normal": "Typical size and colour mean the cells look as expected under the microscope.",
+      "high": "A report of extra cells needs comparison with the blood count.",
+      "abnormal": "Changes in cell shape or appearance may need a closer look alongside the counts.",
+      "unclassified": "Read the pathologist’s exact wording. Normocytic means usual size and normochromic means usual colour."
+    },
+    "higher": "A smear describes cells in words. More of one type can have several causes.",
+    "lower": "Fewer cells on a slide need comparison with a measured count.",
+    "step": "Read the full comment alongside haemoglobin and the cell counts.",
+    "goal": "The lab describes appearance. There is no single number to aim for.",
+    "habits": "Keep previous blood films and counts together for comparison.",
+    "supplements": "Appearance alone cannot establish which nutrient, if any, is lacking.",
+    "risks": "A typical appearance cannot rule out every blood condition.",
+    "clinician": "Ask the clinician to explain any unusual or immature cells mentioned.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Blood Smear",
+        "url": "https://medlineplus.gov/lab-tests/blood-smear/"
+      },
+      {
+        "title": "MedlinePlus: Red Blood Cell (RBC) Indices",
+        "url": "https://medlineplus.gov/lab-tests/red-blood-cell-rbc-indices/"
+      }
+    ]
+  },
+  "crp": {
+    "aliases": [
+      "C-reactive protein",
+      "CRP",
+      "C reactive protein"
+    ],
+    "measures": "A protein made by the liver that rises with inflammation anywhere in the body.",
+    "suggests": {
+      "low": "Very little CRP is common in healthy people.",
+      "normal": "There is no marked rise by this lab’s standard.",
+      "high": "Inflammation may be present somewhere in the body.",
+      "abnormal": "A change in CRP may reflect inflammation, but it cannot locate the source.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Infection, injury or an inflammatory condition can increase CRP.",
+    "lower": "Falling levels may accompany recovery. A less-than sign gives an upper limit.",
+    "step": "Note whether you were ill or injured when the sample was taken.",
+    "goal": "The lab cutoff is a guide. A clinician may care more about the trend during recovery.",
+    "habits": "Avoiding tobacco smoke can reduce a source of ongoing irritation.",
+    "supplements": "There is no good evidence for choosing a supplement from a CRP result alone.",
+    "risks": "CRP cannot locate inflammation or tell which germ is involved.",
+    "clinician": "Discuss persistent elevation or worsening symptoms such as fever and chills.",
+    "sources": [
+      {
+        "title": "MedlinePlus: C-Reactive Protein (CRP) Test",
+        "url": "https://medlineplus.gov/lab-tests/c-reactive-protein-crp-test/"
+      }
+    ]
+  },
+  "alt": {
+    "aliases": [
+      "ALT",
+      "SGPT",
+      "Alanine aminotransferase",
+      "Alanine transaminase"
+    ],
+    "measures": "An enzyme found mainly in liver cells. It can enter blood when those cells are injured.",
+    "suggests": {
+      "low": "A low value is uncommon and may need context if persistent.",
+      "normal": "ALT is within this lab’s interval.",
+      "high": "Liver irritation is one possible cause.",
+      "abnormal": "Review the other liver tests and any recent changes in medicines or supplements.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Infection, some medicines or intense exercise can raise ALT.",
+    "lower": "Very low activity can sometimes occur with a vitamin B6 shortage.",
+    "step": "Bring a list of medicines and supplements to a liver test review.",
+    "goal": "The lab interval helps spot changes. Follow-up depends on the cause and trend across liver tests.",
+    "habits": "Mention recent strenuous workouts and alcohol intake.",
+    "supplements": "Some products can affect ALT. A low reading alone cannot establish a need for B6.",
+    "risks": "The height of ALT alone cannot show how well the liver works.",
+    "clinician": "Discuss persistent elevations. Seek urgent advice for yellow eyes or skin.",
+    "sources": [
+      {
+        "title": "MedlinePlus: ALT Blood Test",
+        "url": "https://medlineplus.gov/lab-tests/alt-blood-test/"
+      },
+      {
+        "title": "Jaundice - NHS",
+        "url": "https://www.nhs.uk/conditions/jaundice/"
+      }
+    ]
+  },
+  "ast": {
+    "aliases": [
+      "AST",
+      "SGOT",
+      "Aspartate aminotransferase",
+      "Aspartate transaminase"
+    ],
+    "measures": "An enzyme found in the liver, muscles and other tissues.",
+    "suggests": {
+      "low": "Low AST is usually unremarkable.",
+      "normal": "AST is within the expected interval.",
+      "high": "Liver or muscle stress can release AST.",
+      "abnormal": "Consider recent exercise or muscle injury as well as the other liver results.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Strenuous exercise, alcohol and liver illness can all affect AST.",
+    "lower": "Little AST in blood is common when cells release very little enzyme.",
+    "step": "Compare AST with ALT and note any recent muscle injury.",
+    "goal": "The range is a guide. The source of the change determines whether follow-up is needed.",
+    "habits": "Record heavy exercise and alcohol use before discussing the test.",
+    "supplements": "There is no good evidence for choosing a liver supplement from AST alone.",
+    "risks": "A rise cannot be traced to the liver from AST alone.",
+    "clinician": "Review unexplained increases and seek urgent advice for yellow eyes or skin.",
+    "sources": [
+      {
+        "title": "MedlinePlus: AST Test",
+        "url": "https://medlineplus.gov/lab-tests/ast-test/"
+      },
+      {
+        "title": "Jaundice - NHS",
+        "url": "https://www.nhs.uk/conditions/jaundice/"
+      }
+    ]
+  },
+  "alp": {
+    "aliases": [
+      "ALP",
+      "Alk phos",
+      "Alkaline phosphatase"
+    ],
+    "measures": "An enzyme whose main sources include the liver, bile ducts and bones.",
+    "suggests": {
+      "low": "Low activity can sometimes point to a nutrient shortage.",
+      "normal": "The enzyme level is typical for the reference group.",
+      "high": "Bone growth or changes in bile flow may raise ALP.",
+      "abnormal": "The source may be bone or liver. The other liver tests can help tell them apart.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Growing bones, pregnancy or blocked bile ducts can increase ALP.",
+    "lower": "Poor nutrition or low zinc can sometimes lower it.",
+    "step": "Ask whether the other liver tests point to the same source.",
+    "goal": "The comparison range varies with age. A personal plan depends on whether bone or liver is involved.",
+    "habits": "Mention eating difficulties or a very limited diet.",
+    "supplements": "Low ALP alone gives too little evidence to choose zinc supplements.",
+    "risks": "An adult interval can be misleading during growth.",
+    "clinician": "Ask about a persistent change or a change with bone pain.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Alkaline Phosphatase",
+        "url": "https://medlineplus.gov/lab-tests/alkaline-phosphatase/"
+      }
+    ]
+  },
+  "tbil": {
+    "aliases": [
+      "Bilirubin total",
+      "Total serum bilirubin",
+      "TBIL"
+    ],
+    "measures": "The combined amount of a yellow pigment made as red cells break down and processed by the liver.",
+    "suggests": {
+      "low": "A low result is usually of little concern.",
+      "normal": "The total pigment level is in range.",
+      "high": "The body may be producing more pigment or clearing it more slowly.",
+      "abnormal": "Ask which type of bilirubin accounts for the change in the total.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Faster red cell breakdown, liver problems or reduced bile flow can raise the total.",
+    "lower": "Some medicines can lower the reading.",
+    "step": "Ask how the separate bilirubin fractions compare if the total is high.",
+    "goal": "The lab range depends on age. Newborns need a separate clinical assessment.",
+    "habits": "Keep a record of changes in eye colour, urine colour and medicines.",
+    "supplements": "There is no good evidence for taking a supplement to raise a low bilirubin reading.",
+    "risks": "The total alone cannot identify where the problem lies.",
+    "clinician": "Seek urgent medical advice for new yellowing of the eyes or skin.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Bilirubin Blood Test",
+        "url": "https://medlineplus.gov/lab-tests/bilirubin-blood-test/"
+      },
+      {
+        "title": "Jaundice - NHS",
+        "url": "https://www.nhs.uk/conditions/jaundice/"
+      }
+    ]
+  },
+  "albumin": {
+    "aliases": [
+      "Albumin",
+      "Albumin serum",
+      "Blood albumin"
+    ],
+    "measures": "A protein made by the liver that helps hold fluid inside blood vessels.",
+    "suggests": {
+      "low": "Less may be made, or protein may be lost from the body.",
+      "normal": "Blood albumin falls within the lab interval.",
+      "high": "Fluid loss can concentrate albumin in blood.",
+      "abnormal": "Fluid balance, protein loss and liver function can all affect blood albumin.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Dehydration after severe diarrhoea can raise the concentration.",
+    "lower": "Liver or kidney problems, infection or inadequate nutrition can lower it.",
+    "step": "Ask whether urine protein or other liver tests help explain a low reading.",
+    "goal": "The lab range describes concentration. Personal nutrition goals need a wider assessment.",
+    "habits": "Mention poor appetite, diarrhoea or recent fluid loss.",
+    "supplements": "Low albumin alone cannot show that protein powder will help.",
+    "risks": "Blood albumin and albumin leaking into urine answer different questions.",
+    "clinician": "Discuss persistent low levels, swelling or a change in urination.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Albumin Blood Test",
+        "url": "https://medlineplus.gov/lab-tests/albumin-blood-test/"
+      },
+      {
+        "title": "MedlinePlus: Protein in Urine",
+        "url": "https://medlineplus.gov/lab-tests/protein-in-urine/"
+      }
+    ]
+  },
+  "tprotein": {
+    "aliases": [
+      "Serum total protein",
+      "Total protein serum",
+      "Protein total",
+      "Total blood protein"
+    ],
+    "measures": "Albumin and a group of other proteins called globulins measured together in blood.",
+    "suggests": {
+      "low": "A low total may reflect reduced production, loss or poor absorption.",
+      "normal": "The combined level is typical.",
+      "high": "An increase in some immune proteins can raise the total.",
+      "abnormal": "Compare albumin and globulins to see which group accounts for the change.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Some long-lasting infections can increase blood proteins.",
+    "lower": "Liver or kidney conditions or difficulty absorbing nutrients can lower the total.",
+    "step": "Check whether albumin or globulins account for the change.",
+    "goal": "The range is for blood proteins. Dietary protein needs are assessed separately.",
+    "habits": "Mention poor appetite or persistent digestive trouble.",
+    "supplements": "A low total alone gives no good evidence that extra protein powder will help.",
+    "risks": "One protein group can change even when the total stays in range.",
+    "clinician": "Ask about a persistent change, especially with swelling or unexplained weight loss.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Total Protein and Albumin/Globulin (A/G) Ratio",
+        "url": "https://medlineplus.gov/lab-tests/total-protein-and-albumin-globulin-a-g-ratio/"
+      },
+      {
+        "title": "MedlinePlus: Albumin Blood Test",
+        "url": "https://medlineplus.gov/lab-tests/albumin-blood-test/"
+      }
+    ]
+  },
+  "hbsag": {
+    "aliases": [
+      "HBsAg",
+      "Hepatitis B surface antigen",
+      "Hep B surface antigen"
+    ],
+    "measures": "A test for a protein on the surface of the hepatitis B virus in blood.",
+    "suggests": {
+      "low": "For a screening result, check the lab’s words for detected or undetected.",
+      "normal": "A non-reactive screen means surface antigen was not detected in this sample.",
+      "high": "A reactive screen needs follow-up with other hepatitis B markers.",
+      "abnormal": "A reactive result may indicate current infection and needs clinical review.",
+      "unclassified": "Read the printed wording. Non-reactive means the test did not detect surface antigen. Other markers help assess immunity."
+    },
+    "higher": "A reactive result can suggest current infection. It cannot show how long it has been present.",
+    "lower": "A non-reactive result alone cannot show immunity.",
+    "step": "Ask whether the antibody results and vaccination record clarify protection.",
+    "goal": "This screen reports detection. Monitoring an established infection uses other tests and individual goals.",
+    "habits": "Avoid sharing items that could carry blood.",
+    "supplements": "There is no good evidence that supplements can replace vaccination or medical evaluation.",
+    "risks": "Surface antigen and protective surface antibody are different markers.",
+    "clinician": "Get prompt advice after a possible exposure or a reactive screen, especially during pregnancy.",
+    "sources": [
+      {
+        "title": "HBsAg Test: What the Hepatitis B Surface Antigen Means | Testing.com",
+        "url": "https://www.testing.com/tests/hepatitis-b-test/"
+      },
+      {
+        "title": "MedlinePlus: Hepatitis Testing",
+        "url": "https://medlineplus.gov/lab-tests/hepatitis-testing/"
+      }
+    ]
+  },
+  "urea": {
+    "aliases": [
+      "Urea",
+      "Serum urea",
+      "Urea serum"
+    ],
+    "measures": "A waste product made as the body breaks down protein and removed by the kidneys.",
+    "suggests": {
+      "low": "Less urea may be produced when protein intake is low.",
+      "normal": "Blood urea is within the lab range.",
+      "high": "Fluid loss, a high protein intake or reduced kidney clearance can raise urea.",
+      "abnormal": "Changes in diet or fluid balance may affect urea alongside kidney function.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "More protein breakdown can raise urea even when kidney function is unchanged.",
+    "lower": "Low intake or a liver problem can reduce urea production.",
+    "step": "Read this alongside creatinine and note any recent vomiting or diarrhoea.",
+    "goal": "The interval applies to this lab’s urea measurement. A kidney care plan uses several tests.",
+    "habits": "Mention large changes in protein intake and recent fluid loss.",
+    "supplements": "Protein supplements can add to protein intake. A low result alone cannot establish a need for them.",
+    "risks": "Blood urea nitrogen measures only the nitrogen in urea. Its numbers use a different scale.",
+    "clinician": "Ask about a rising value or changes in how much urine you pass.",
+    "sources": [
+      {
+        "title": "Urea - Clinical Biochemistry - Oxford University Hospitals",
+        "url": "https://www.ouh.nhs.uk/biochemistry/tests/tests-catalogue/urea/"
+      },
+      {
+        "title": "MedlinePlus: BUN (Blood Urea Nitrogen)",
+        "url": "https://medlineplus.gov/lab-tests/bun-blood-urea-nitrogen/"
+      }
+    ]
+  },
+  "creat": {
+    "aliases": [
+      "Creatinine",
+      "Creatinine serum",
+      "Blood creatinine"
+    ],
+    "measures": "A waste product from muscles that the kidneys filter from blood.",
+    "suggests": {
+      "low": "A low level can reflect less muscle mass.",
+      "normal": "The value is in range, though kidney function also depends on other findings.",
+      "high": "The kidneys may be filtering more slowly, or muscles may be releasing more creatinine.",
+      "abnormal": "Compare the latest result with your usual creatinine and estimated filtration rate.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Fluid loss, intense exercise or a large meat intake can also raise it.",
+    "lower": "Less muscle or poor nutrition can mean less creatinine is made.",
+    "step": "Compare with previous results and the estimated filtration rate, called eGFR.",
+    "goal": "The lab range covers many people. Your usual level, muscle mass and filtration trend matter.",
+    "habits": "Tell the lab about recent hard exercise and follow its instructions about meat before testing.",
+    "supplements": "There is no good evidence for choosing a kidney supplement from creatinine alone.",
+    "risks": "One normal result can miss early kidney problems. One high result cannot confirm a cause.",
+    "clinician": "Discuss a new rise promptly, especially with swelling or reduced urination.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Creatinine Test",
+        "url": "https://medlineplus.gov/lab-tests/creatinine-test/"
+      }
+    ]
+  },
+  "uric": {
+    "aliases": [
+      "Uric acid serum",
+      "Serum uric acid",
+      "Urate",
+      "Serum urate"
+    ],
+    "measures": "A waste product formed when the body breaks down substances called purines.",
+    "suggests": {
+      "low": "Low blood uric acid rarely causes problems by itself.",
+      "normal": "Blood uric acid is within the lab interval.",
+      "high": "More may be produced or less removed by the kidneys.",
+      "abnormal": "A change can reflect how much uric acid is made or how much the kidneys remove.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "High levels can increase the chance of gout or some kidney stones.",
+    "lower": "Low values are uncommon and usually need context from other tests.",
+    "step": "If sugary drinks are a regular habit, try an unsweetened alternative.",
+    "goal": "A personal target during gout care can differ from the lab’s general interval.",
+    "habits": "Alcohol, organ meats and some seafood can raise uric acid.",
+    "supplements": "This number alone does not establish that a supplement would prevent a gout attack.",
+    "risks": "Many people with high uric acid never develop gout.",
+    "clinician": "Discuss painful swollen joints, pain in the side or a repeated rise.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Uric Acid Test",
+        "url": "https://medlineplus.gov/lab-tests/uric-acid-test/"
+      }
+    ]
+  },
+  "sodium": {
+    "aliases": [
+      "Serum sodium",
+      "Na",
+      "Na+"
+    ],
+    "measures": "The concentration of sodium in blood, important for fluid balance, nerves and muscles.",
+    "suggests": {
+      "low": "The blood may contain too much water relative to sodium or sodium may have been lost.",
+      "normal": "The sodium and water balance looks typical on this sample.",
+      "high": "Water loss can concentrate sodium.",
+      "abnormal": "A change in sodium can reflect a shift in water balance. Check the direction promptly.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Dehydration or problems regulating water can increase sodium.",
+    "lower": "Vomiting, diarrhoea or some medicines can cause a fall.",
+    "step": "Report recent fluid losses and any water tablets you take.",
+    "goal": "The lab interval measures concentration. Your salt and fluid plan depends on the cause and other conditions.",
+    "habits": "Follow any individual fluid plan and mention big changes in drinking habits.",
+    "supplements": "A low reading alone cannot tell whether salt tablets or electrolyte drinks would be safe.",
+    "risks": "Large changes in either direction can affect the brain.",
+    "clinician": "Get prompt advice for an unexpected change. New confusion or a seizure needs emergency care.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Sodium Blood Test",
+        "url": "https://medlineplus.gov/lab-tests/sodium-blood-test/"
+      }
+    ]
+  },
+  "potassium": {
+    "aliases": [
+      "Serum potassium",
+      "K",
+      "K+"
+    ],
+    "measures": "An electrolyte that helps muscles, nerves and the heartbeat work normally.",
+    "suggests": {
+      "low": "Losses through the gut or some medicines can lower potassium.",
+      "normal": "The level is within the lab interval.",
+      "high": "Reduced kidney clearance or medicines can raise potassium.",
+      "abnormal": "Both extremes can affect the heartbeat. Get prompt advice about the reported level.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Extra potassium can build up when the kidneys cannot remove it fast enough.",
+    "lower": "Vomiting, diarrhoea and heavy sweating can all cause losses.",
+    "step": "Share all medicines and potassium-containing products with the clinician.",
+    "goal": "The blood range is a safety guide. A suitable dietary intake depends on kidney function and medicines.",
+    "habits": "Discuss food changes first if you have a kidney or heart care plan.",
+    "supplements": "Replacement may help confirmed losses, but extra potassium can cause dangerous elevations.",
+    "risks": "Both high and low values can disturb heart rhythm, sometimes with few warning signs.",
+    "clinician": "Get prompt advice about an unexpected flag. Seek emergency help for a critical result or severe weakness with an irregular heartbeat.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Potassium Blood Test",
+        "url": "https://medlineplus.gov/lab-tests/potassium-blood-test/"
+      },
+      {
+        "title": "MedlinePlus: Low blood potassium",
+        "url": "https://medlineplus.gov/ency/article/000479.htm"
+      }
+    ]
+  },
+  "chloride": {
+    "aliases": [
+      "Serum chloride",
+      "Cl",
+      "Cl-"
+    ],
+    "measures": "An electrolyte that helps keep body fluids and blood acidity in balance.",
+    "suggests": {
+      "low": "Fluid loss or a shift towards less acidic blood can lower chloride.",
+      "normal": "The concentration is in the expected range.",
+      "high": "Dehydration or a shift towards more acidic blood can raise chloride.",
+      "abnormal": "Other electrolyte results may help explain a change in fluid or acid balance.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Kidney problems can also alter how much chloride stays in blood.",
+    "lower": "Prolonged vomiting can disturb chloride and fluid balance.",
+    "step": "Read chloride alongside the other electrolytes in the same panel.",
+    "goal": "The lab interval is a comparison. A fluid or electrolyte plan depends on the whole panel.",
+    "habits": "Mention ongoing vomiting, diarrhoea or unusually high fluid intake.",
+    "supplements": "An isolated reading gives no good evidence for adding salt or electrolyte powders.",
+    "risks": "Changing salt intake affects sodium as well as chloride.",
+    "clinician": "Discuss persistent changes, especially with weakness, vomiting or trouble breathing.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Chloride Blood Test",
+        "url": "https://medlineplus.gov/lab-tests/chloride-blood-test/"
+      }
+    ]
+  },
+  "microalb": {
+    "aliases": [
+      "Urine albumin",
+      "Microalbumin urine",
+      "Urinary microalbumin",
+      "Urinary albumin"
+    ],
+    "measures": "Small amounts of the blood protein albumin measured in urine. Here the result is a concentration.",
+    "suggests": {
+      "low": "Very little albumin in urine is usually expected.",
+      "normal": "The level is within this test’s reference limit.",
+      "high": "More albumin may be passing through the kidney filters.",
+      "abnormal": "Check the urine albumin units and ask whether a repeat sample would help.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Fever or intense exercise can raise it temporarily. Persistent leakage may signal kidney damage.",
+    "lower": "A less-than result means the concentration is below the printed limit.",
+    "step": "Ask if a repeat urine albumin-to-creatinine ratio would clarify a rise.",
+    "goal": "The concentration cutoff applies to this test. Kidney follow-up may use a ratio and a personal risk assessment.",
+    "habits": "Follow sample instructions and mention fever or strenuous activity before collection.",
+    "supplements": "There is no good evidence for using a supplement to treat a single raised urine albumin result.",
+    "risks": "An amount per litre cannot be compared directly with an amount per gram of creatinine.",
+    "clinician": "Review repeated elevations, especially with diabetes or high blood pressure.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Microalbumin Creatinine Ratio",
+        "url": "https://medlineplus.gov/lab-tests/microalbumin-creatinine-ratio/"
+      },
+      {
+        "title": "MedlinePlus: Protein in Urine",
+        "url": "https://medlineplus.gov/lab-tests/protein-in-urine/"
+      }
+    ]
+  },
+  "tsh": {
+    "aliases": [
+      "Thyroid stimulating hormone",
+      "Thyrotropin",
+      "Thyroid-stimulating hormone"
+    ],
+    "measures": "A signal from the pituitary gland that tells the thyroid how much hormone to make.",
+    "suggests": {
+      "low": "A weak signal may mean there is already plenty of thyroid hormone in the blood.",
+      "normal": "The thyroid signal is within this lab’s interval.",
+      "high": "A stronger signal can mean the thyroid needs more prompting.",
+      "abnormal": "The combination of TSH and free T4 can clarify how the thyroid is responding.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "An underactive thyroid is one possibility. Free T4 can help clarify the pattern.",
+    "lower": "An overactive thyroid can suppress TSH. Early pregnancy can lower it too.",
+    "step": "Ask how this result fits with free T4 and any symptoms.",
+    "goal": "Pregnancy and thyroid treatment may call for a different goal from the general lab range.",
+    "habits": "Keep a record of when you take any thyroid medicines and supplements.",
+    "supplements": "Biotin in hair or nail products can distort some thyroid tests. Tell the lab about it.",
+    "risks": "TSH alone cannot explain the cause of a change.",
+    "clinician": "Discuss repeated flags, changes during pregnancy or symptoms such as a racing heart.",
+    "sources": [
+      {
+        "title": "MedlinePlus: TSH (Thyroid-stimulating hormone) Test",
+        "url": "https://medlineplus.gov/lab-tests/tsh-thyroid-stimulating-hormone-test/"
+      },
+      {
+        "title": "NIH ODS: Biotin",
+        "url": "https://ods.od.nih.gov/factsheets/biotin-consumer/"
+      }
+    ]
+  },
+  "t3": {
+    "aliases": [
+      "Total triiodothyronine",
+      "TT3",
+      "T3 total"
+    ],
+    "measures": "The total amount of T3, a thyroid hormone that helps regulate energy use, including the portion carried by proteins.",
+    "suggests": {
+      "low": "Less T3 can occur with low thyroid activity.",
+      "normal": "The level is in range. TSH and free T4 add context.",
+      "high": "More T3 may reflect an overactive thyroid.",
+      "abnormal": "Read total T3 together with TSH and free T4 to understand the pattern.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "High T3 with low TSH can help explain symptoms such as shaking or a fast heartbeat.",
+    "lower": "A low result needs comparison with TSH and T4 before drawing conclusions.",
+    "step": "Check whether the report says total or free T3.",
+    "goal": "The reference applies to total T3. Monitoring goals depend on the thyroid condition and other tests.",
+    "habits": "Keep a list of medicines and supplements used before the blood draw.",
+    "supplements": "Biotin can give misleading results on some thyroid tests. It has no established role in correcting an isolated T3 flag.",
+    "risks": "Normal T3 alone cannot rule out low thyroid activity.",
+    "clinician": "Ask about unexplained changes, particularly with tremor, weight change or a racing heartbeat.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Triiodothyronine (T3) Tests",
+        "url": "https://medlineplus.gov/lab-tests/triiodothyronine-t3-tests/"
+      },
+      {
+        "title": "NIH ODS: Biotin",
+        "url": "https://ods.od.nih.gov/factsheets/biotin-consumer/"
+      }
+    ]
+  },
+  "t4": {
+    "aliases": [
+      "Total thyroxine",
+      "TT4",
+      "T4 total"
+    ],
+    "measures": "The amount of thyroxine in blood, including both the free hormone and the portion attached to proteins.",
+    "suggests": {
+      "low": "A low total can go with reduced thyroid activity.",
+      "normal": "Total thyroxine falls within the lab interval.",
+      "high": "A high total can go with increased thyroid activity.",
+      "abnormal": "Review TSH and whether the lab also measured free thyroxine.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "More hormone bound to proteins can also affect the total.",
+    "lower": "The free hormone result can help clarify a low total.",
+    "step": "Check the TSH result and ask whether free T4 was measured.",
+    "goal": "Total and free T4 have different ranges. Treatment goals depend on the individual thyroid assessment.",
+    "habits": "Mention pregnancy and any changes in medicines at the review.",
+    "supplements": "Biotin can interfere with some hormone measurements. Show the lab any supplement labels.",
+    "risks": "The total does not tell how much hormone is available to tissues by itself.",
+    "clinician": "Discuss abnormal results during pregnancy or with persistent heat or cold sensitivity.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Thyroxine (T4) Test",
+        "url": "https://medlineplus.gov/lab-tests/thyroxine-t4-test/"
+      },
+      {
+        "title": "NIH ODS: Biotin",
+        "url": "https://ods.od.nih.gov/factsheets/biotin-consumer/"
+      }
+    ]
+  },
+  "vitd": {
+    "aliases": [
+      "25-OH Vitamin D",
+      "25-hydroxyvitamin D",
+      "Vitamin D 25 OH",
+      "25(OH)D",
+      "Vitamin D total"
+    ],
+    "measures": "The main circulating form of vitamin D, which helps the body absorb calcium for bones and teeth.",
+    "suggests": {
+      "low": "There may be too little vitamin D to support bone health.",
+      "normal": "The level fits this lab’s reference interval.",
+      "high": "Excess intake from supplements can raise the level too far.",
+      "abnormal": "Both a shortage and an excess can matter for calcium balance. Check the units and direction.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "A very high level can cause calcium to build up in the blood.",
+    "lower": "Limited sunlight, low intake or poor absorption can reduce stores.",
+    "step": "Check food labels for vitamin D in fortified products.",
+    "goal": "The lab’s lower limit is a guide. A suitable goal depends on bone health and individual risks.",
+    "habits": "Oily fish and fortified foods can contribute. Mention limited time outdoors.",
+    "supplements": "Supplements can raise low levels. Taking more when already adequate can cause harm.",
+    "risks": "Excess vitamin D can damage the kidneys through high calcium.",
+    "clinician": "Discuss a low result with bone pain or weakness, or a high result while using supplements.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Vitamin D Test",
+        "url": "https://medlineplus.gov/lab-tests/vitamin-d-test/"
+      },
+      {
+        "title": "Vitamin D - NHS",
+        "url": "https://www.nhs.uk/conditions/vitamins-and-minerals/vitamin-d/"
+      }
+    ]
+  },
+  "b12": {
+    "aliases": [
+      "Cobalamin",
+      "Serum B12",
+      "B12",
+      "Vitamin B-12"
+    ],
+    "measures": "A vitamin needed for healthy nerves and red blood cells, measured in blood.",
+    "suggests": {
+      "low": "Intake or absorption may be too low.",
+      "normal": "The level is within this lab’s interval.",
+      "high": "Supplement use can affect the reading. Unexplained high levels deserve context.",
+      "abnormal": "Diet, absorption and supplement use can all affect a B12 reading.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "A high level can also occur with liver problems.",
+    "lower": "A diet without reliable B12 sources or poor absorption can lower the level.",
+    "step": "Check whether any plant-based foods you rely on are fortified with B12.",
+    "goal": "The lab interval guides assessment. Symptoms may justify more testing even near the lower end.",
+    "habits": "Eggs, dairy, fish and fortified foods can supply B12.",
+    "supplements": "B12 replacement can help a confirmed deficiency. The cause affects how well it is absorbed.",
+    "risks": "Low B12 can affect nerves as well as the blood count.",
+    "clinician": "Seek prompt advice for new tingling, numbness or trouble with balance.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Vitamin B12 level",
+        "url": "https://www.medlineplus.gov/ency/article/003705.htm"
+      },
+      {
+        "title": "MedlinePlus: Vitamin B12",
+        "url": "https://medlineplus.gov/ency/article/002403.htm"
+      }
+    ]
+  },
+  "calcium": {
+    "aliases": [
+      "Calcium",
+      "Total calcium",
+      "Calcium serum",
+      "Serum total calcium"
+    ],
+    "measures": "Calcium in blood, including the portion attached to proteins. It helps muscles and nerves work.",
+    "suggests": {
+      "low": "Low blood protein or a change in calcium balance may lower the total.",
+      "normal": "Total calcium is in the lab range.",
+      "high": "Parathyroid gland activity or excessive vitamin D can raise calcium.",
+      "abnormal": "Albumin can affect total calcium. Ask whether the free portion needs checking.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Overactive parathyroid glands can release more calcium into blood.",
+    "lower": "Low albumin can lower the measured total even if the free portion differs less.",
+    "step": "Ask how albumin affects the result and whether free calcium would help.",
+    "goal": "The blood range is separate from your dietary needs and bone health goals.",
+    "habits": "Keep track of calcium and vitamin D from food and supplements together.",
+    "supplements": "A low total alone cannot establish a need for calcium pills. Excess vitamin D can raise calcium too far.",
+    "risks": "Blood calcium cannot show how dense the bones are.",
+    "clinician": "Ask about persistent changes or symptoms such as muscle spasms, marked thirst or weakness.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Calcium Blood Test",
+        "url": "https://medlineplus.gov/lab-tests/calcium-blood-test/"
+      },
+      {
+        "title": "Vitamin D - NHS",
+        "url": "https://www.nhs.uk/conditions/vitamins-and-minerals/vitamin-d/"
+      }
+    ]
+  },
+  "tc": {
+    "aliases": [
+      "Cholesterol total",
+      "Serum cholesterol",
+      "TC"
+    ],
+    "measures": "The cholesterol carried by different particles in blood, including LDL and HDL.",
+    "suggests": {
+      "low": "A lower total can reflect less LDL, less HDL or both.",
+      "normal": "The total meets this lab’s general guide.",
+      "high": "A higher total calls for a look at the individual cholesterol types.",
+      "abnormal": "The balance of LDL and HDL helps explain a change in the total.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Higher LDL can increase the risk of fatty deposits in arteries.",
+    "lower": "The breakdown matters because HDL and LDL have different roles.",
+    "step": "Look up the LDL and HDL values next to the total.",
+    "goal": "A personal cholesterol goal depends on heart risk and family history as well as the lab cutoff.",
+    "habits": "Whole grains, fruit and vegetables can replace some foods high in saturated fat.",
+    "supplements": "Plant sterols can lower cholesterol modestly. Evidence varies for other products, and interactions are possible.",
+    "risks": "A typical total can hide an unfavourable mix of cholesterol types.",
+    "clinician": "Discuss the full panel if levels stay high or heart disease runs in the family.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Cholesterol Levels",
+        "url": "https://medlineplus.gov/lab-tests/cholesterol-levels/"
+      },
+      {
+        "title": "MedlinePlus: How to Lower Cholesterol",
+        "url": "https://medlineplus.gov/howtolowercholesterol.html"
+      }
+    ]
+  },
+  "tg": {
+    "aliases": [
+      "TG",
+      "Triglyceride",
+      "Serum triglycerides",
+      "TRIG"
+    ],
+    "measures": "Fats in the blood that carry and store energy from food.",
+    "suggests": {
+      "low": "There is less of this circulating fat. A low value alone may need no action.",
+      "normal": "The level meets this lab’s guide.",
+      "high": "Higher triglycerides may raise heart risk.",
+      "abnormal": "Check whether the sample was taken after fasting and compare with earlier results.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Sugary foods, alcohol, diabetes or a recent meal may contribute.",
+    "lower": "A lower level may reflect changes in eating habits or activity.",
+    "step": "Check whether the test required fasting before comparing results.",
+    "goal": "The lab limit is a guide. Very high levels may shift the priority to protecting the pancreas.",
+    "habits": "Consider replacing sugary drinks with unsweetened ones and limiting alcohol.",
+    "supplements": "Prescription omega-3 products can reduce very high levels. That evidence does not apply equally to every fish oil supplement.",
+    "risks": "Very high levels can increase the risk of sudden inflammation of the pancreas.",
+    "clinician": "Arrange prompt review of a very high reading or follow-up for repeated elevations.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Triglycerides Test",
+        "url": "https://medlineplus.gov/lab-tests/triglycerides-test/"
+      },
+      {
+        "title": "MedlinePlus: Omega-3 Fatty Acids",
+        "url": "https://medlineplus.gov/druginfo/meds/a607065.html"
+      }
+    ]
+  },
+  "hdl": {
+    "aliases": [
+      "HDL",
+      "HDL-C",
+      "High density lipoprotein cholesterol"
+    ],
+    "measures": "Cholesterol carried by particles that take it back towards the liver for removal.",
+    "suggests": {
+      "low": "Low HDL can be one sign of higher heart risk.",
+      "normal": "The level is within the lab’s comparison interval.",
+      "high": "Higher HDL often goes with lower heart risk.",
+      "abnormal": "Consider the direction of the change together with LDL and other heart risks.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "An upper flag does not automatically mean HDL needs lowering.",
+    "lower": "Low activity can contribute to a lower level.",
+    "step": "Choose a regular physical activity that fits your health and routine.",
+    "goal": "The printed range is a guide. Overall heart risk matters more than chasing a particular HDL number.",
+    "habits": "Regular activity and avoiding smoking can support heart health.",
+    "supplements": "There is no good evidence from HDL alone for choosing a heart supplement.",
+    "risks": "A high HDL reading cannot cancel the risk of high LDL.",
+    "clinician": "Review low HDL alongside LDL, triglycerides and other heart risks.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Cholesterol Levels",
+        "url": "https://medlineplus.gov/lab-tests/cholesterol-levels/"
+      },
+      {
+        "title": "MedlinePlus: How to Lower Cholesterol",
+        "url": "https://medlineplus.gov/howtolowercholesterol.html"
+      }
+    ]
+  },
+  "ldl": {
+    "aliases": [
+      "LDL",
+      "LDL-C",
+      "Low density lipoprotein cholesterol"
+    ],
+    "measures": "Cholesterol carried by LDL particles that can leave deposits in artery walls.",
+    "suggests": {
+      "low": "Lower LDL generally means less risk from artery deposits.",
+      "normal": "The value meets the printed limit. An individual goal may be lower.",
+      "high": "Higher LDL can raise the risk of heart attack and stroke over time.",
+      "abnormal": "Compare the result with a goal based on personal heart risk.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Diet, inherited factors and some health conditions can raise LDL.",
+    "lower": "A fall may reflect lifestyle changes or effective treatment.",
+    "step": "Try replacing a regular high-saturated-fat snack with fruit or a whole-grain option.",
+    "goal": "The lab cutoff is general. People at higher heart risk may agree on a lower goal with a clinician.",
+    "habits": "Regular movement and less saturated fat can help lower LDL.",
+    "supplements": "Plant sterols can help lower cholesterol. Many other supplements lack good evidence and may interact with medicines.",
+    "risks": "LDL can stay high without symptoms.",
+    "clinician": "Discuss a persistent rise or a family history of early heart disease to agree on a personal goal.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Cholesterol Levels",
+        "url": "https://medlineplus.gov/lab-tests/cholesterol-levels/"
+      },
+      {
+        "title": "MedlinePlus: How to Lower Cholesterol",
+        "url": "https://medlineplus.gov/howtolowercholesterol.html"
+      }
+    ]
+  },
+  "vldl": {
+    "aliases": [
+      "VLDL",
+      "VLDL-C",
+      "Very low density lipoprotein cholesterol"
+    ],
+    "measures": "Cholesterol in particles made by the liver that mainly carry triglycerides. Labs often estimate it.",
+    "suggests": {
+      "low": "A low estimate often follows lower triglycerides.",
+      "normal": "The estimate falls within the lab interval.",
+      "high": "A high estimate often accompanies high triglycerides.",
+      "abnormal": "Look at triglycerides too, since they often form the basis of this estimate.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "More VLDL can contribute to fatty deposits in arteries.",
+    "lower": "A fall may accompany improvements in triglycerides.",
+    "step": "Check triglycerides and whether the lab calculated VLDL.",
+    "goal": "This range helps describe one part of the panel. A personal plan usually focuses on the wider heart risk.",
+    "habits": "Cutting back on added sugar and alcohol and staying active may help.",
+    "supplements": "There is no good evidence for selecting a supplement from a VLDL estimate alone.",
+    "risks": "The estimate may be unreliable when triglycerides are very high.",
+    "clinician": "Discuss a high estimate with the rest of the panel, especially if triglycerides are very high.",
+    "sources": [
+      {
+        "title": "MedlinePlus: VLDL Cholesterol",
+        "url": "https://medlineplus.gov/vldlcholesterol.html"
+      },
+      {
+        "title": "MedlinePlus: Triglycerides Test",
+        "url": "https://medlineplus.gov/lab-tests/triglycerides-test/"
+      }
+    ]
+  },
+  "fbs": {
+    "aliases": [
+      "Fasting blood sugar",
+      "Fasting blood glucose",
+      "FPG",
+      "FBS",
+      "Glucose fasting",
+      "Fasting glucose"
+    ],
+    "measures": "Glucose in blood after fasting, a snapshot of the sugar available for energy.",
+    "suggests": {
+      "low": "Blood sugar is below the fasting interval. Some diabetes medicines can cause this.",
+      "normal": "Fasting glucose is within the expected range.",
+      "high": "The body may be having trouble controlling blood sugar.",
+      "abnormal": "Confirm the sample was taken after fasting. High and low glucose need different follow-up.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "Illness and stress can raise glucose too. A repeat test may clarify the pattern.",
+    "lower": "Too little glucose can cause shaking, sweating or confusion.",
+    "step": "Check that the fasting instructions were followed and tell the lab if they were not.",
+    "goal": "A fasting reference interval differs from personal glucose goals during diabetes care.",
+    "habits": "Choosing water in place of sugary drinks can help limit added sugar.",
+    "supplements": "A single fasting result gives no good evidence for choosing a glucose-lowering supplement.",
+    "risks": "One reading can miss changes after meals or overnight.",
+    "clinician": "Discuss repeated high readings. Severe confusion, a seizure or loss of consciousness needs emergency help.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Blood Glucose Test",
+        "url": "https://medlineplus.gov/lab-tests/blood-glucose-test/"
+      },
+      {
+        "title": "Diabetic Diet | MedlinePlus",
+        "url": "https://medlineplus.gov/diabeticdiet.html"
+      }
+    ]
+  },
+  "hba1c": {
+    "aliases": [
+      "A1c",
+      "Hb A1c",
+      "Glycated haemoglobin",
+      "Glycated hemoglobin",
+      "Hemoglobin A1c"
+    ],
+    "measures": "The share of haemoglobin with glucose attached, reflecting average blood sugar over roughly two to three months.",
+    "suggests": {
+      "low": "A low reading may reflect lower average glucose or changes in red cells.",
+      "normal": "The average is within the lab’s comparison range.",
+      "high": "Average blood sugar may have been higher over recent months.",
+      "abnormal": "Compare the average with glucose readings and consider whether red cell changes may affect it.",
+      "unclassified": "No clear flag was recorded. Compare the printed value and units with this lab’s reference."
+    },
+    "higher": "A repeated high result may signal increased diabetes risk or prompt a review of existing care.",
+    "lower": "A lower average can reflect improvement, but it can also hide episodes of low glucose.",
+    "step": "Compare with recent glucose results and mention any blood disorder.",
+    "goal": "The lab range helps with screening. A personal diabetes goal depends on age, health and risk from low sugar.",
+    "habits": "Regular activity and meals with fibre-rich foods can help manage glucose.",
+    "supplements": "There is no good evidence for choosing a supplement from an A1c reading alone.",
+    "risks": "Anaemia or other changes in red cells can make this estimate misleading.",
+    "clinician": "Ask about confirmation of a new high value or a mismatch with daily glucose readings.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Hemoglobin A1C (HbA1c) Test",
+        "url": "https://medlineplus.gov/lab-tests/hemoglobin-a1c-hba1c-test/"
+      },
+      {
+        "title": "Diabetic Diet | MedlinePlus",
+        "url": "https://medlineplus.gov/diabeticdiet.html"
+      }
+    ]
+  },
+  "urine_colour": {
+    "aliases": [
+      "Urine colour",
+      "Urine color",
+      "Color"
+    ],
+    "measures": "The visible colour of the urine sample.",
+    "suggests": {
+      "low": "Shade is described in words. Lighter urine can be more dilute.",
+      "normal": "Pale or straw yellow is common.",
+      "high": "A darker shade may reflect concentrated urine or a pigment.",
+      "abnormal": "An unexpected shade may come from foods, medicines, blood or a change in concentration.",
+      "unclassified": "Read the colour description alongside the rest of the urine findings."
+    },
+    "higher": "There is no numeric high. Foods, medicines and dehydration can darken the sample.",
+    "lower": "There is no numeric low. A lighter shade may reflect recent fluid intake.",
+    "step": "Note any foods, medicines or vitamins used before a colour change.",
+    "goal": "The usual shade is a guide. There is no single colour to aim for all day.",
+    "habits": "Observe whether changes last beyond a single sample.",
+    "supplements": "B vitamins can change the colour. Colour alone cannot show a vitamin need.",
+    "risks": "A red or brown colour can have causes other than food, including blood.",
+    "clinician": "Get prompt advice for visible blood or persistent unexplained colour changes.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Urine - abnormal color",
+        "url": "https://medlineplus.gov/ency/article/003139.htm"
+      },
+      {
+        "title": "Urinalysis (UA) Test: What It Checks and Why | Testing.com",
+        "url": "https://www.testing.com/tests/urinalysis/"
+      }
+    ]
+  },
+  "urine_sg": {
+    "aliases": [
+      "Urine specific gravity",
+      "Urine SG",
+      "Sp gravity",
+      "SG"
+    ],
+    "measures": "How concentrated urine is compared with water.",
+    "suggests": {
+      "low": "The sample is more dilute.",
+      "normal": "The concentration is in the expected range.",
+      "high": "The sample contains more dissolved material.",
+      "abnormal": "Check how much fluid you drank before collection and whether the pattern repeats.",
+      "unclassified": "Compare with the urine range printed on this report. A single sample may vary with collection conditions."
+    },
+    "higher": "Fluid loss or glucose in urine can raise this reading.",
+    "lower": "Recent drinking or difficulty concentrating urine can lower it.",
+    "step": "Note fluid intake and collection time for comparison with another sample.",
+    "goal": "The interval is broad because fluid needs change. A personal fluid plan may differ.",
+    "habits": "Follow collection instructions and avoid changing drinking habits just to alter the result.",
+    "supplements": "There is no good evidence for choosing hydration powders from this reading alone.",
+    "risks": "One sample may reflect recent drinking more than kidney function.",
+    "clinician": "Discuss repeated extremes or a marked change in thirst or urine volume.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Urine specific gravity test",
+        "url": "https://medlineplus.gov/ency/article/003587.htm"
+      },
+      {
+        "title": "Urinalysis (UA) Test: What It Checks and Why | Testing.com",
+        "url": "https://www.testing.com/tests/urinalysis/"
+      }
+    ]
+  },
+  "urine_ph": {
+    "aliases": [
+      "Urine pH",
+      "Urinary pH"
+    ],
+    "measures": "How acidic or alkaline the urine is.",
+    "suggests": {
+      "low": "The urine is more acidic.",
+      "normal": "The acidity falls within the lab range.",
+      "high": "The urine is more alkaline.",
+      "abnormal": "Diet, medicines and urinary symptoms can help explain a change in acidity.",
+      "unclassified": "Compare with the urine range printed on this report. A single sample may vary with collection conditions."
+    },
+    "higher": "A diet rich in fruit and vegetables or some urinary infections can raise pH.",
+    "lower": "A diet rich in meat or going without food can lower pH.",
+    "step": "Record usual foods and medicines if comparing several samples.",
+    "goal": "The lab interval allows daily variation. A kidney stone care plan may use a specific goal.",
+    "habits": "Follow the lab’s instructions and eat your usual balanced diet before collection unless advised otherwise.",
+    "supplements": "Products containing citrate can change pH. The reading alone cannot show whether that would help.",
+    "risks": "Urine pH cannot tell whether the whole body is too acidic.",
+    "clinician": "Ask about repeated changes with urinary pain or a history of stones.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Urine pH test",
+        "url": "https://www.medlineplus.gov/ency/article/003583.htm"
+      },
+      {
+        "title": "Urinalysis (UA) Test: What It Checks and Why | Testing.com",
+        "url": "https://www.testing.com/tests/urinalysis/"
+      }
+    ]
+  },
+  "urine_protein": {
+    "aliases": [
+      "Urine protein",
+      "Protein urine",
+      "Urinary protein",
+      "Protein in urine"
+    ],
+    "measures": "A urine screen for protein passing through the kidney filters.",
+    "suggests": {
+      "low": "Little or no detectable protein is common.",
+      "normal": "Nil or negative means the screen found no excess protein.",
+      "high": "The urine may contain extra protein.",
+      "abnormal": "Protein was flagged in urine. Temporary causes are possible, and a repeat can clarify persistence.",
+      "unclassified": "Check the exact wording. Nil usually means none detected, while trace indicates a small amount."
+    },
+    "higher": "A positive result can follow hard exercise or dehydration. Persistent protein may signal kidney issues.",
+    "lower": "A negative test may miss small amounts of albumin that a more sensitive test can pick up.",
+    "step": "Ask whether a repeat urine sample or an albumin-to-creatinine ratio is appropriate.",
+    "goal": "The lab describes detection in urine. A kidney monitoring goal depends on repeat measurements and individual risk.",
+    "habits": "Mention strenuous exercise, pregnancy or fluid loss at collection.",
+    "supplements": "A positive urine test gives no evidence of a need for protein powder.",
+    "risks": "Urine protein cannot tell how much protein is circulating in blood.",
+    "clinician": "Discuss repeated positive tests, swelling or a positive finding during pregnancy.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Protein in Urine",
+        "url": "https://medlineplus.gov/lab-tests/protein-in-urine/"
+      },
+      {
+        "title": "MedlinePlus: Microalbumin Creatinine Ratio",
+        "url": "https://medlineplus.gov/lab-tests/microalbumin-creatinine-ratio/"
+      }
+    ]
+  },
+  "urine_glucose": {
+    "aliases": [
+      "Urine glucose",
+      "Urine sugar",
+      "Glucose urine",
+      "Glucose in urine"
+    ],
+    "measures": "A urine screen for glucose that has passed through the kidneys.",
+    "suggests": {
+      "low": "Very little or no detectable glucose is usual.",
+      "normal": "Nil means no glucose was detected by this urine test.",
+      "high": "More glucose than usual may be passing into urine.",
+      "abnormal": "Glucose may be present in urine. A blood test can help explain why.",
+      "unclassified": "Check the printed finding. Nil means none detected by this urine screen."
+    },
+    "higher": "High blood sugar, pregnancy or a change in kidney handling can cause a positive screen.",
+    "lower": "A negative result can occur even when blood glucose is high.",
+    "step": "Ask whether a blood glucose test would help explain a positive urine result.",
+    "goal": "The urine detection limit is different from a personal blood glucose goal.",
+    "habits": "Follow urine collection instructions and tell the clinician about medicines and supplements.",
+    "supplements": "A urine result alone gives no good evidence for using a sugar-lowering supplement.",
+    "risks": "A urine test cannot confirm or exclude diabetes.",
+    "clinician": "Discuss a positive result, particularly during pregnancy or with thirst and frequent urination.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Glucose in Urine Test",
+        "url": "https://medlineplus.gov/lab-tests/glucose-in-urine-test/"
+      },
+      {
+        "title": "Urinalysis (UA) Test: What It Checks and Why | Testing.com",
+        "url": "https://www.testing.com/tests/urinalysis/"
+      }
+    ]
+  },
+  "urine_ketones": {
+    "aliases": [
+      "Urine ketones",
+      "Ketone bodies",
+      "Ketones in urine",
+      "Urine ketone bodies"
+    ],
+    "measures": "A urine test for substances made when the body uses fat for energy.",
+    "suggests": {
+      "low": "Little or no detectable ketones is common.",
+      "normal": "The finding is within this lab’s usual limits.",
+      "high": "A larger amount can be a warning sign, especially with diabetes.",
+      "abnormal": "Ketones can appear with fasting or illness. In diabetes a positive result needs prompt attention.",
+      "unclassified": "Read the reported amount carefully. Symptoms and diabetes history affect urgency."
+    },
+    "higher": "Fasting, prolonged vomiting or too little insulin can raise ketones.",
+    "lower": "Low or negative urine ketones are common when the body has enough glucose to use.",
+    "step": "If living with diabetes, keep your agreed sick-day plan easy to find.",
+    "goal": "The lab’s usual limit and your personal sick-day action limits can differ.",
+    "habits": "Mention long gaps between meals, vomiting or major changes in diet.",
+    "supplements": "There is no good evidence for treating high urine ketones with supplements.",
+    "risks": "Ketones with vomiting, deep breathing or drowsiness can signal a medical emergency.",
+    "clinician": "Seek emergency care for high ketones with diabetes or for symptoms of ketoacidosis such as deep breathing and drowsiness.",
+    "sources": [
+      {
+        "title": "MedlinePlus: Ketones in Urine",
+        "url": "https://medlineplus.gov/lab-tests/ketones-in-urine/"
+      },
+      {
+        "title": "Diabetic ketoacidosis - NHS",
+        "url": "https://www.nhs.uk/conditions/diabetic-ketoacidosis/"
+      }
+    ]
+  },
+  "urine_pus": {
+    "aliases": [
+      "Urine white blood cells",
+      "Urine WBC",
+      "Urine leukocytes",
+      "Urine pus cells"
+    ],
+    "measures": "White blood cells seen in urine, often counted per high-power microscope field.",
+    "suggests": {
+      "low": "Few or no white cells are usually expected.",
+      "normal": "The number of cells is within this lab’s range.",
+      "high": "More cells may point to urinary inflammation or infection.",
+      "abnormal": "Extra white cells can suggest inflammation. Check the other urine results and symptoms.",
+      "unclassified": "Check whether the report gives a number per field or a description such as few or many."
+    },
+    "higher": "Symptoms and other urine findings help decide whether infection is likely.",
+    "lower": "Few cells can be reassuring, though ongoing symptoms still deserve attention.",
+    "step": "Follow clean-catch instructions if asked for another sample.",
+    "goal": "The lab counts cells per field. Care depends on symptoms and risk, with no routine goal of reaching zero.",
+    "habits": "Collect the middle part of the urine stream when instructed and avoid touching the inside of the container.",
+    "supplements": "Cranberry products may help prevent some recurrences. There is no good evidence they treat an existing infection.",
+    "risks": "The count alone cannot prove a bacterial infection or show which germ is present.",
+    "clinician": "Seek prompt advice for urinary symptoms with fever, pain in the back below the ribs or pregnancy.",
+    "sources": [
+      {
+        "title": "Urinalysis (UA) Test: What It Checks and Why | Testing.com",
+        "url": "https://www.testing.com/tests/urinalysis/"
+      },
+      {
+        "title": "Urinary tract infections (UTIs) - NHS",
+        "url": "https://www.nhs.uk/conditions/urinary-tract-infections-utis/"
+      }
+    ]
+  }
+}

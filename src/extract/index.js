@@ -1,0 +1,334 @@
+import { validateReport } from '../data/schema.js';
+import explanations from '../content/explanations.json' with { type: 'json' };
+
+const panels = [
+  ['CBC', 'blood', ['Complete blood count', 'Haematology', 'Hematology'], {
+    hb: 'Haemoglobin', rbc: 'RBC count', pcv: 'Packed cell volume', mcv: 'MCV', mch: 'MCH',
+    mchc: 'MCHC', rdw: 'RDW-CV', wbc: 'Total WBC count', neut: 'Neutrophils',
+    lymph: 'Lymphocytes', mono: 'Monocytes', eos: 'Eosinophils', baso: 'Basophils',
+    plt: 'Platelet count', smear: 'Peripheral smear', crp: 'C-reactive protein (CRP)',
+  }],
+  ['Liver', 'liver', ['LFT', 'Liver function tests'], {
+    alt: 'ALT (SGPT)', ast: 'AST (SGOT)', alp: 'Alkaline phosphatase (ALP)',
+    tbil: 'Total bilirubin', albumin: 'Serum albumin', tprotein: 'Total protein',
+    hbsag: 'HBsAg (hepatitis B surface antigen)',
+  }],
+  ['Kidney', 'kidneys', ['KFT', 'RFT', 'Renal function tests', 'Kidney function tests'], {
+    urea: 'Blood urea', creat: 'Serum creatinine', uric: 'Uric acid', microalb: 'Urine microalbumin',
+  }],
+  ['Electrolytes', 'kidneys', [], { sodium: 'Sodium', potassium: 'Potassium', chloride: 'Chloride' }],
+  ['Lipid', 'heart', ['Lipids', 'Lipid profile', 'Lipid panel'], {
+    tc: 'Total cholesterol', tg: 'Triglycerides', hdl: 'HDL cholesterol',
+    ldl: 'LDL cholesterol', vldl: 'VLDL cholesterol',
+  }],
+  ['Diabetes', 'pancreas', ['Blood sugar'], { fbs: 'Fasting plasma glucose', hba1c: 'HbA1c' }],
+  ['Thyroid', 'thyroid', ['Thyroid profile', 'Thyroid function tests'], {
+    tsh: 'TSH', t3: 'Total T3', t4: 'Total T4',
+  }],
+  ['Vitamins', 'whole-body', [], { b12: 'Vitamin B12' }],
+  ['Vitamins', 'bones', [], { vitd: 'Vitamin D (25-OH)' }],
+  ['Bone', 'bones', [], { calcium: 'Serum calcium' }],
+  ['Urine routine', 'urinary', ['Urine', 'Urinalysis', 'Urine examination', 'Urine routine examination'], {
+    urine_colour: 'Colour', urine_sg: 'Specific gravity', urine_ph: 'pH', urine_protein: 'Protein',
+    urine_glucose: 'Glucose', urine_ketones: 'Ketones', urine_pus: 'Pus cells',
+  }],
+];
+
+const secondary = { hb: 'whole-body', crp: 'whole-body', alp: 'bones', ldl: 'whole-body',
+  hba1c: 'whole-body', vitd: 'whole-body' };
+const headings = new Map();
+const labels = new Map();
+const key = text => text.trim().toLowerCase().replace(/\s+/g, ' ');
+
+for (const [panel, system, titles, tests] of panels) {
+  for (const title of [panel, ...titles]) headings.set(key(title), panel);
+  for (const [id, name] of Object.entries(tests)) {
+    for (const label of [name, ...explanations[id].aliases]) {
+      labels.set(key(label), { id, name, panel, system });
+    }
+  }
+}
+
+const number = String.raw`[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|\.\d+)`;
+const numeric = new RegExp('^(<=|>=|[<>≤≥])?\\s*(' + number + ')$');
+const interval = new RegExp('^(' + number + ')\\s*(?:-|–|—|to)\\s*(' + number + ')$', 'i');
+const bound = new RegExp('^(<=|>=|[<>≤≥])\\s*(' + number + ')$');
+const unit = /^(?:%|(?:[munpµμ]?g|[munµμ]?mol|[mµμ]?i?u|meq|cells?|copies)\/(?:[dmµμu]?l|cmm|mm3|mm³|hpf)|fl|pg|(?:[x×]\s*)?10(?:\^\d+|[³⁶⁹])\s*\/[µμum]?l|\/(?:hpf|lpf|cmm|mm3|mm³|[µμu]l))$/i;
+const flags = new Map([
+  ['l', 'low'], ['low', 'low'], ['↓', 'low'], ['h', 'high'], ['high', 'high'], ['↑', 'high'],
+  ['n', 'normal'], ['normal', 'normal'], ['a', 'abnormal'], ['abnormal', 'abnormal'],
+  ['*', 'abnormal'], ['unclassified', 'unclassified'],
+]);
+const finding = /^(?:nil|negative|positive|non[ -]?reactive|reactive|trace|absent|present|not detected|detected|none(?: seen)?|few|many|occasional|normal|[1-4]?\+{1,4})$/i;
+const missing = /(?:[?�]|\b(?:unreadable|illegible|unclear|unknown|pending|N\/A)\b)/i;
+const toNumber = text => Number(text.replaceAll(',', ''));
+
+function dateOf(text) {
+  const match = text.match(/^(\d{4})[-/](\d\d)[-/](\d\d)$/);
+  if (!match) return null;
+  const iso = match.slice(1).join('-');
+  const date = new Date(iso + 'T00:00:00Z');
+  return Number.isFinite(+date) && date.toISOString().startsWith(iso) ? text : null;
+}
+
+function reading(text, id) {
+  const match = text.match(numeric);
+  if (match) {
+    const value = toNumber(match[2]);
+    if (!Number.isFinite(value)) return null;
+    const op = match[1] === '≤' ? '<=' : match[1] === '≥' ? '>=' : match[1] || null;
+    return { value, valueText: match[2], op };
+  }
+  if (missing.test(text) || !text) return null;
+  const description = (id === 'smear' || id === 'urine_colour') && /^[a-z]/i.test(text);
+  if (description || finding.test(text) || (id === 'urine_pus' && interval.test(text))) {
+    return { value: text, valueText: text, op: null };
+  }
+  return null;
+}
+
+function reference(text) {
+  const pair = text.match(interval);
+  const limit = text.match(bound);
+  let low = null, high = null;
+  if (pair) {
+    low = toNumber(pair[1]);
+    high = toNumber(pair[2]);
+    if (low > high) return null;
+  } else if (limit) {
+    if (/^[<≤]/.test(limit[1])) high = toNumber(limit[2]);
+    else low = toNumber(limit[2]);
+  } else if (!finding.test(text)) return null;
+  return { low, high, text };
+}
+
+function compare({ value, op }, range) {
+  if (!range) return 'unclassified';
+  if (typeof value !== 'number') return key(value) === key(range.text) ? 'normal' : 'unclassified';
+  const { low, high, text } = range;
+  if (low === null && high === null) return 'unclassified';
+  const least = op?.startsWith('<') ? 0 : value;
+  const most = op?.startsWith('>') ? Infinity : value;
+  const strict = /^[<>](?!=)/.test(text);
+  if (high !== null && (least > high || (strict && least === high))) return 'high';
+  if (low !== null && (most < low || (strict && most === low))) return 'low';
+  return (high === null || most <= high) && (low === null || least >= low) ? 'normal' : 'unclassified';
+}
+
+function identify(label, panel) {
+  const name = key(label);
+  if (panel === 'Urine routine' && /^(?:wbc|wbcs|white blood cells|sugar)$/.test(name)) {
+    return labels.get(name === 'sugar' ? 'glucose' : 'pus cells');
+  }
+  const test = labels.get(name);
+  if (!test) return null;
+  const urine = test.system === 'urinary' || test.id === 'microalb';
+  if (panel === 'Urine routine' && !urine) return null;
+  if (urine && panel !== 'Urine routine' && !/\burin(?:e|ary)\b/.test(name)) return null;
+  return test;
+}
+
+function splitLine(line, panel) {
+  if (/[|\t]/.test(line)) {
+    const [label, ...fields] = line.split(/[|\t]/).map(field => field.trim());
+    const test = identify(label, panel);
+    if (test) {
+      if (!fields[0] || fields[0] === '-') return null;
+      return { test, fields: fields.filter(field => field && field !== '-') };
+    }
+  }
+  const breaks = [...line.slice(0, 68).matchAll(/\s*[:=]\s*|\s+/g)];
+  for (const match of breaks.reverse()) {
+    const test = identify(line.slice(0, match.index), panel);
+    if (test) {
+      const rest = line.slice(match.index + match[0].length);
+      if (!rest) return null;
+      const fields = rest.split(/\s*[|\t]\s*/);
+      if (fields.length > 1) return { test, fields };
+      return { test, fields: splitInline(rest, test.id) };
+    }
+  }
+  return null;
+}
+
+function splitInline(text, id) {
+  const tail = [];
+  const previous = text.search(/\s+(?:previous|prev|history)\b/i);
+  if (previous >= 0) {
+    tail.push(text.slice(previous).trim());
+    text = text.slice(0, previous);
+  }
+  for (let i = 0; i < 2; i++) {
+    const end = text.match(/\s+(\S+)$/);
+    if (!end) break;
+    const flag = flags.has(key(end[1])) && id !== 'smear';
+    if (!flag && !dateOf(end[1])) break;
+    tail.unshift(end[1]);
+    text = text.slice(0, end.index);
+  }
+  if (reading(text, id)) return [text, ...tail];
+  const cells = id === 'urine_pus' && text.match(/^(\d+\s*[-–]\s*\d+)\s+(.+)$/);
+  const first = cells || text.match(/^((?:[<>]=?|[≤≥])?\s*\S+)\s+(.+)$/);
+  if (!first) return [text, ...tail];
+  const fields = [first[1]];
+  let rest = first[2];
+  const beforeUnit = rest.match(/^(\S+)\s+(.+)$/);
+  if (beforeUnit && flags.has(key(beforeUnit[1]))) {
+    fields.push(beforeUnit[1]);
+    rest = beforeUnit[2];
+  }
+  const token = rest.match(/^((?:[x×]\s+)?\S+)(?:\s+(.+))?$/);
+  if (token && unit.test(token[1])) {
+    fields.push(token[1]);
+    rest = token[2];
+  }
+  if (rest) fields.push(rest);
+  return [...fields, ...tail];
+}
+
+function parseResult(line, panel, page, reportDate) {
+  const split = splitLine(line, panel);
+  if (!split || missing.test(line)) return null;
+  const { test, fields } = split;
+  const current = reading(fields.shift() ?? '', test.id);
+  if (!current) return null;
+  const history = [];
+  let flag = null, unitText = null, range = null, date = null, note = null;
+  for (const field of fields) {
+    const previous = field.match(/^(?:previous|prev|history)\s*:?\s*(.+)$/i);
+    const dated = field.replace(/^date\s*:\s*/i, '');
+    if (previous) {
+      for (const item of previous[1].split(/\s*;\s*/)) {
+        const parts = item.match(/^(\S+?)\s*[:=]\s*(.+)$|^(\S+)\s+(.+)$/);
+        if (!parts) return null;
+        const when = dateOf(parts[1] || parts[3]);
+        const prior = reading(parts[2] || parts[4], test.id);
+        if (!when || !prior) return null;
+        history.push({ date: when, ...prior });
+      }
+    } else if (!date && dateOf(dated)) date = dated;
+    else if (!note && /^note:\s*\S/i.test(field)) note = field.replace(/^note:\s*/i, '');
+    else if (!unitText && unit.test(field)) unitText = field;
+    else if (!flag && flags.has(key(field))) flag = flags.get(key(field));
+    else if (!range) {
+      range = reference(field);
+      if (!range) return null;
+    } else return null;
+  }
+  return {
+    ...test, ...current, unit: unitText, range, flag: flag ?? compare(current, range),
+    alsoAffects: secondary[test.id] ? [secondary[test.id]] : [],
+    date: date ?? reportDate, page, history, note,
+  };
+}
+
+function pageInfo(text, index, total, unreadable) {
+  const lines = text.split(/\r\n?|\n/);
+  const markers = lines.map(raw => ({ raw, match: raw.trim().match(pageMarker) }))
+    .filter(marker => marker.match);
+  const page = markers.length === 1 && Number(markers[0].match[1]) > 0
+    ? Number(markers[0].match[1]) : index + 1;
+  for (const { raw, match } of markers) {
+    if (markers.length !== 1 || page !== index + 1 || !Number(match[1]) || (match[2] && Number(match[2]) !== total)) {
+      unreadable.push({ page, text: raw, reason: 'Page number or page total mismatch' });
+    }
+  }
+  return { page, lines };
+}
+
+const pageCount = /^(?:results? on (?:this )?page|tests? on (?:this )?page|page (?:results?|tests?|count|total)|(?:results|tests))\s*[:=]\s*(\d+)$/i;
+const reportCount = /^(?:total (?:results?|tests?)|report total|grand total|total)\s*[:=]\s*(\d+)$/i;
+const pageMarker = /^page\s+(\d+)(?:\s*(?:of|\/)\s*(\d+))?$/i;
+const dateHeader = /^(?:report date|date of report|date)\s*:\s*(.*)$/i;
+const nameHeader = /^(?:patient(?: name)?|display name)\s*:\s*(.*)$/i;
+
+export function extractReport(pages) {
+  if (!Array.isArray(pages) || pages.some(page => typeof page !== 'string')) {
+    throw new TypeError('Expected an array of page texts');
+  }
+  const unreadable = [];
+  const prepared = pages.map((text, index) => pageInfo(text, index, pages.length, unreadable));
+  const patient = { displayName: '', reportDate: null, pages: pages.length };
+  const results = [], pageCounts = [], totals = [];
+  const occurrences = new Map();
+  const dates = new Set(), names = new Set();
+  for (const { lines } of prepared) {
+    for (const raw of lines) {
+      const line = raw.trim();
+      const date = line.match(dateHeader)?.[1];
+      const name = line.match(nameHeader)?.[1];
+      if (date && dateOf(date)) dates.add(date);
+      if (name && !missing.test(name)) names.add(name);
+    }
+  }
+  if (dates.size === 1) patient.reportDate = [...dates][0];
+  if (names.size === 1) patient.displayName = [...names][0];
+
+  for (const { page, lines } of prepared) {
+    let panel = null, expected = null, countLine = null;
+    const start = results.length;
+    const seen = new Set();
+    for (const raw of lines) {
+      const line = raw.trim();
+      const problem = reason => unreadable.push({ page, text: raw, reason });
+      if (!line || pageMarker.test(line) || /^[-=| ]+$/.test(line)) continue;
+      const date = line.match(dateHeader);
+      const name = line.match(nameHeader);
+      if (date || name) {
+        if (date && (!patient.reportDate || date[1] !== patient.reportDate)) problem('Unclear report date');
+        if (name && (!patient.displayName || name[1] !== patient.displayName)) problem('Unclear patient label');
+        continue;
+      }
+      const perPage = line.match(pageCount);
+      const total = line.match(reportCount);
+      if (perPage) {
+        if (expected !== null && expected !== Number(perPage[1])) problem('Conflicting page counts');
+        else {
+          expected = Number(perPage[1]);
+          countLine = raw;
+        }
+        continue;
+      }
+      if (total) {
+        totals.push({ page, text: raw, expected: Number(total[1]) });
+        continue;
+      }
+      const heading = key(line.replace(/^panel\s*:\s*|:$/gi, ''));
+      if (headings.has(heading)) {
+        panel = headings.get(heading);
+        continue;
+      }
+      if (/^(?:test(?: name)?|parameter|investigation)[\s|]+(?:result|value)\b/i.test(line)) continue;
+      const result = parseResult(line, panel, page, patient.reportDate);
+      if (!result) {
+        problem('Unrecognised test or unclear result fields');
+        continue;
+      }
+      const signature = JSON.stringify([line, result]);
+      if (seen.has(signature)) continue;
+      seen.add(signature);
+      const n = (occurrences.get(result.id) ?? 0) + 1;
+      occurrences.set(result.id, n);
+      if (n > 1) {
+        result.testId = result.id;
+        result.id += '-' + n;
+      }
+      results.push(result);
+    }
+    const count = results.length - start;
+    pageCounts.push({ page, count, expected });
+    if (expected !== null && count !== expected) {
+      unreadable.push({ page, text: countLine, reason: 'Page count mismatch: expected ' + expected + ', found ' + count });
+    }
+  }
+  const actual = pageCounts.reduce((sum, entry) => sum + entry.count, 0);
+  for (const { page, text, expected } of totals) {
+    if (expected !== actual) {
+      unreadable.push({ page, text, reason: 'Report total mismatch: expected ' + expected + ', found ' + actual });
+    }
+  }
+  const report = { patient, results };
+  const errors = validateReport(report);
+  if (errors.length) throw new Error(errors.join('\n'));
+  return { report, unreadable, pageCounts };
+}
