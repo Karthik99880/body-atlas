@@ -1,12 +1,13 @@
 import { $, el, svg, titleOf } from './dom.js';
 import { SYSTEMS } from './data/schema.js';
+import { PARTS } from './scene/parts.js';
 import { createFlat } from './scene/flat.js';
 import { createScene } from './scene/scene.js';
 
 const EVERYWHERE = ['blood', 'whole-body'];
 const PLACED = SYSTEMS.filter((system) => !EVERYWHERE.includes(system));
 
-export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
+export function createStage({ onSelect, storyFor, tests, outside }) {
   const stopList = () => [...SYSTEMS.filter((system) => tests(system)), 'doctor'];
   const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
   let body = null;
@@ -65,8 +66,8 @@ export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
 
   function moveLines() {
     if (!body) return;
-    for (const { line, dot, system, edge, y } of tags) {
-      const point = body.anchor(system);
+    for (const { line, dot, spot, edge, y } of tags) {
+      const point = body.anchor(spot);
       line.setAttribute('x1', edge);
       line.setAttribute('y1', y);
       line.setAttribute('x2', point.x);
@@ -76,24 +77,33 @@ export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
     }
   }
 
+  function partTags(lines) {
+    if (body?.flat) return [];
+    const byX = [...(PARTS[current] ?? [])].sort((a, b) => a.at[0] - b.at[0]);
+    return byX.map((part, i) => ({ ...part, side: i < byX.length / 2 ? 0 : 1 }))
+      .sort((a, b) => b.at[1] - a.at[1])
+      .map(({ name, note, at, side }) => {
+        const button = el('div', { className: 'tag part' }, el('strong', {}, name), el('span', {}, note));
+        const line = svg('line', { class: 'part' });
+        const dot = svg('circle', { r: 5, class: 'part' });
+        lines.append(line, dot);
+        return { button, line, dot, spot: at, side };
+      });
+  }
+
   function showTags() {
     const lines = svg('svg', { 'aria-hidden': 'true' });
     const overview = !SYSTEMS.includes(current);
-    const narrow = $('view').clientWidth < 560;
-    const items = current === 'doctor' || (overview && rail.matches) ? []
-      : overview
-        ? PLACED.filter(tests).map((system) => ({ system, title: titleOf(system), outside: outside(system), onclick: () => onSelect(system) }))
-        : tagsFor(current).slice(0, narrow ? 4 : 6).map((tag) => ({ ...tag, system: current }));
-    if (overview && body) items.sort((a, b) => body.anchor(a.system).y - body.anchor(b.system).y);
-    tags = items.map(({ system, title, value, outside, onclick }, i) => {
-      const button = el('button', { type: 'button', className: outside ? 'tag outside' : 'tag', onclick }, el('span', {}, title));
-      if (value) button.append(el('strong', {}, value));
-      const tone = outside ? 'outside' : '';
+    const items = !overview || current === 'doctor' || rail.matches ? [] : PLACED.filter(tests);
+    if (body) items.sort((a, b) => body.anchor(a).y - body.anchor(b).y);
+    tags = overview ? items.map((system, i) => {
+      const tone = outside(system) ? 'outside' : '';
+      const button = el('button', { type: 'button', className: `tag ${tone}`, onclick: () => onSelect(system) }, titleOf(system));
       const line = svg('line', { class: tone });
       const dot = svg('circle', { r: 3.5, class: tone });
       lines.append(line, dot);
-      return { button, line, dot, system, side: i % 2 };
-    });
+      return { button, line, dot, spot: system, side: i % 2 };
+    }) : partTags(lines);
     $('tags').replaceChildren(lines, ...tags.map((tag) => tag.button));
     if (overview && current !== 'doctor' && rail.matches) {
       for (const button of $('systems').children) {
@@ -106,7 +116,7 @@ export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
         const lit = (on) => { for (const mark of [line, dot]) mark.classList.toggle('lit', on); };
         button.onpointerenter = button.onfocus = () => lit(true);
         button.onpointerleave = button.onblur = () => lit(false);
-        tags.push({ button, line, dot, system, menu: true });
+        tags.push({ button, line, dot, spot: system, menu: true });
       }
     }
     layoutTags();
@@ -171,7 +181,7 @@ export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
   }
 
   function build() {
-    const handlers = { onPick: onSelect, onHover: hover, onFrame: moveLines };
+    const handlers = { onPick: onSelect, onHover: hover, onFrame: moveLines, inset: () => (rail.matches ? $('systems').offsetWidth + 12 : 0) };
     try {
       body = createScene($('view'), handlers);
       $('stage-status').hidden = true;

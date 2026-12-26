@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { bowel, coronaries, organs, skeleton, skin, skinGeometry, ureters, vessels } from './anatomy.js';
 import { ellipsoid, sculpt } from './sculpt.js';
 import { SYSTEMS } from '../data/schema.js';
+import { PARTS } from './parts.js';
 
 const points = (geometry) => {
   const { array } = geometry.attributes.position;
@@ -49,4 +50,20 @@ test('organs are on the correct side and match body systems', () => {
   assert.ok(middle.Heart > 0 && middle.Stomach > 0 && middle.Liver < 0);
   for (const { system } of organs()) assert.ok(!system || SYSTEMS.includes(system));
   assert.ok(skinGeometry().index.count > 1000);
+});
+
+test('every pointer sits on the part it names', () => {
+  const { arteries, veins } = vessels();
+  const surfaces = { ...Object.fromEntries(organs().map(({ name, geometry }) => [name, geometry])),
+    Bones: skeleton(), Ureters: ureters(), Coronaries: coronaries(), Arteries: arteries, Veins: veins };
+  for (const [system, parts] of Object.entries(PARTS)) {
+    assert.ok(SYSTEMS.includes(system));
+    for (const { name, at, on } of parts) {
+      const nearest = points(surfaces[on]).reduce((best, p) => {
+        const gap = Math.hypot(p[0] - at[0], p[1] - at[1], p[2] - at[2]);
+        return gap < best.gap ? { gap, p } : best;
+      }, { gap: Infinity });
+      assert.ok(nearest.gap < 0.09, `${system}, ${name} is ${nearest.gap.toFixed(2)} away, nearest ${[...nearest.p].map((n) => n.toFixed(2))}`);
+    }
+  }
 });

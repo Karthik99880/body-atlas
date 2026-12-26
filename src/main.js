@@ -201,13 +201,6 @@ function openResult(id) {
   details.querySelector('summary').focus({ preventScroll: true });
 }
 
-const tagsFor = (system) => {
-  const results = resultsFor(system);
-  return [...priorities(results), ...results.filter((r) => !isOutside(r))].map((r) => ({
-    title: r.name, value: printed(r), outside: isOutside(r), onclick: () => openResult(r.id),
-  }));
-};
-
 function buildWelcome() {
   $('made-up').hidden = !example;
   $('intro').textContent = narration.intro;
@@ -410,7 +403,7 @@ if (errors.length) {
   listen();
   showReport(0);
   stage = createStage({
-    onSelect: showSystem, tagsFor, storyFor,
+    onSelect: showSystem, storyFor,
     tests: (system) => resultsFor(system).length, outside: (system) => resultsFor(system).some(isOutside),
   });
 }

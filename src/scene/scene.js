@@ -23,8 +23,8 @@ const VIEWS = {
 
 const LAYERS = { Arteries: 'vessels', Veins: 'vessels', Bones: 'skeleton', Body: 'skin' };
 const layerOf = (mesh) => LAYERS[mesh.name] ?? 'organs';
-const RELATED = { heart: ['Arteries', 'Veins'], urinary: ['Kidneys'] };
-const AROUND = { organs: 0.1, vessels: 0.16, skeleton: 0.22, skin: 0.55 };
+const RELATED = { heart: ['Arteries', 'Veins'], urinary: ['Kidneys', 'Renal pelves'] };
+const AROUND = { organs: 0.08, vessels: 0.06, skeleton: 0.12, skin: 0.45 };
 
 function lab(scene) {
   const key = new DirectionalLight(0xfff7ed, 2.25);
@@ -64,7 +64,7 @@ function lab(scene) {
 
 const thump = (t, at) => Math.exp(-(((t - at) / 0.055) ** 2));
 
-export function createScene(view, { onPick, onHover, onFrame }) {
+export function createScene(view, { onPick, onHover, onFrame, inset }) {
   const renderer = new WebGLRenderer({ antialias: true, alpha: true });
   renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
   renderer.shadowMap.enabled = true;
@@ -197,7 +197,7 @@ export function createScene(view, { onPick, onHover, onFrame }) {
     for (const mesh of parts) {
       const chosen = mesh.userData.system === system;
       const fade = whole || chosen ? 1 : isolate ? 0
-        : RELATED[system]?.includes(mesh.name) ? 0.4 : AROUND[layerOf(mesh)];
+        : RELATED[system]?.includes(mesh.name) ? 0.3 : AROUND[layerOf(mesh)];
       gsap.killTweensOf(mesh.userData);
       gsap.to(mesh.userData, { fade, glow: chosen ? 1 : 0, duration: calm || paused ? 0 : 1.2, onUpdate: paint, onUpdateParams: [mesh], onComplete: paint, onCompleteParams: [mesh] });
     }
@@ -241,6 +241,7 @@ export function createScene(view, { onPick, onHover, onFrame }) {
     const height = view.clientHeight || 1;
     renderer.setSize(width, height);
     camera.aspect = width / height;
+    camera.setViewOffset(width, height, -inset() / 2, 0, width, height);
     camera.updateProjectionMatrix();
     controls.maxDistance = Math.max(60, place(WHOLE).reach * 1.3);
   }
@@ -289,8 +290,8 @@ export function createScene(view, { onPick, onHover, onFrame }) {
       flight?.paused(on);
     },
     setCalm(on) { calm = on; },
-    anchor(system) {
-      const point = new Vector3(...VIEWS[system].anchor).project(camera);
+    anchor(spot) {
+      const point = new Vector3(...(VIEWS[spot]?.anchor ?? spot)).project(camera);
       return { x: ((point.x + 1) / 2) * view.clientWidth, y: ((1 - point.y) / 2) * view.clientHeight };
     },
   };

@@ -39,16 +39,21 @@ export const skinGeometry = () => sculpt(skin, [-3.7, -0.2, -1.6], [3.7, 17.8, 1
 const ripple = (part, size, frequency) => (x, y, z) =>
   part(x, y, z) + size * Math.sin(x * frequency) * Math.sin(y * frequency) * Math.sin(z * frequency);
 
-const heart = blend(0.14,
-  limb([0.1, 12.98, 0.3], [0.62, 12.3, 0.55], 0.42, 0.2),
+const heart = blend(0.085,
+  limb([0.1, 12.95, 0.3], [0.62, 12.3, 0.55], 0.42, 0.2),
   limb([-0.12, 12.8, 0.42], [0.42, 12.34, 0.62], 0.32, 0.17),
-  ellipsoid([-0.32, 13.06, 0.22], [0.25, 0.33, 0.26]),
-  ellipsoid([0.3, 13.28, 0.08], [0.28, 0.22, 0.22]));
+  ellipsoid([-0.32, 13.1, 0.22], [0.25, 0.3, 0.28]),
+  ellipsoid([0.3, 13.29, 0.08], [0.28, 0.22, 0.22]));
 
-const liver = carve(blend(0.3,
-  ellipsoid([-0.55, 11.62, 0.04], [0.68, 0.6, 0.62]),
-  limb([-0.3, 11.72, 0.25], [0.5, 11.86, 0.4], 0.4, 0.13)),
-ellipsoid([-0.15, 10.85, -0.1], [0.75, 0.5, 0.75]));
+const dome = blend(0.16,
+  ellipsoid([-0.56, 11.6, 0.035], [0.7, 0.64, 0.61]),
+  limb([-0.2, 11.74, 0.18], [0.53, 11.86, 0.26], 0.46, 0.13));
+const liver = (x, y, z) => {
+  const d = (x + 0.1 - 0.16 * (y - 11.65)) / 0.073;
+  const groove = Math.exp(-d * d);
+  return Math.max(dome(x, y, z) + 0.14 * groove * Math.max(0, z),
+    11.56 + 0.32 * x - 0.52 * z + 0.07 * groove - y);
+};
 
 const lungSpace = blend(0.1, heart, ellipsoid([-0.6, 11.55, 0.1], [0.95, 0.72, 0.85]),
   ellipsoid([0.6, 11.4, 0.05], [0.85, 0.65, 0.8]));
@@ -56,15 +61,24 @@ const lungs = carve(blend(0.02,
   ellipsoid([-0.76, 13.05, -0.05], [0.56, 1.28, 0.74]),
   ellipsoid([0.78, 13.05, -0.05], [0.54, 1.25, 0.72])), (x, y, z) => lungSpace(x, y, z) - 0.05);
 
-const kidney = (side, y) => carve(
-  ellipsoid([side * 0.62, y, -0.42], [0.26, 0.52, 0.22], side * 0.15),
-  ellipsoid([side * 0.34, y, -0.36], [0.13, 0.16, 0.18]));
+const renal = ellipsoid([0.6, 0, -0.42], [0.28, 0.51, 0.22], 0.14);
+const kidney = (side, y) => (x, h, z) => {
+  const u = side * x;
+  const v = h - y;
+  return renal(u - 0.48 * (0.88 - u) * Math.exp(-39 * v * v), v, z);
+};
+const pelvis = (side, y) => limb([side * 0.52, y + 0.035, -0.37], [side * 0.42, y - 0.05, -0.36], 0.105, 0.055, 0.85);
 
 const ORGANS = [
   { name: 'Heart', system: 'heart', color: 0xb8323a, surface: 'fibres', shape: heart, min: [-0.8, 11.9, -0.4], max: [1.1, 13.7, 1.1], cell: 0.035 },
   { name: 'Liver', system: 'liver', color: 0x8a3324, surface: 'smooth', shape: liver, min: [-1.6, 10.8, -0.8], max: [0.9, 12.5, 1], cell: 0.045 },
+  { name: 'Gallbladder', system: 'liver', color: 0x628342, surface: 'smooth',
+    shape: limb([-0.63, 11.1, 0.405], [-0.45, 11.36, 0.18], 0.12, 0.05),
+    min: [-0.83, 10.83, 0.08], max: [-0.32, 11.44, 0.65], cell: 0.032 },
   { name: 'Kidneys', system: 'kidneys', color: 0x9c3a30, surface: 'capsule', shape: blend(0.01, kidney(1, 10.95), kidney(-1, 10.75)),
     min: [-1.1, 10, -0.8], max: [1.1, 11.6, 0], cell: 0.035 },
+  { name: 'Renal pelves', system: 'kidneys', color: 0xf1d8a0, surface: 'smooth', shape: blend(0.01, pelvis(1, 10.95), pelvis(-1, 10.75)),
+    min: [-0.7, 10.57, -0.52], max: [0.7, 11.17, -0.22], cell: 0.025 },
   { name: 'Pancreas', system: 'pancreas', color: 0xd99a4a, surface: 'lobules', shape: ripple(blend(0.12,
     limb([-0.28, 10.62, 0.1], [-0.16, 10.92, 0.14], 0.17, 0.17),
     limb([-0.16, 10.92, 0.14], [0.35, 11.05, 0.12], 0.15, 0.12),
@@ -74,7 +88,8 @@ const ORGANS = [
     limb([0.15, 14.72, 0.3], [0.21, 15.08, 0.22], 0.1, 0.055),
     limb([0, 14.76, 0.36], [0.15, 14.74, 0.32], 0.055))),
     min: [-0.45, 14.5, 0], max: [0.45, 15.3, 0.6], cell: 0.025 },
-  { name: 'Bladder', system: 'urinary', color: 0xe9c46a, surface: 'capsule', shape: ellipsoid([0, 9.08, 0.32], [0.36, 0.31, 0.31]),
+  { name: 'Bladder', system: 'urinary', color: 0xe9c46a, surface: 'smooth', shape: blend(0.11,
+    ellipsoid([0, 9.13, 0.32], [0.37, 0.26, 0.3]), limb([0, 8.94, 0.31], [0, 8.775, 0.3], 0.12, 0.068)),
     min: [-0.5, 8.6, -0.1], max: [0.5, 9.5, 0.8], cell: 0.04 },
   { name: 'Lungs', color: 0xd99aa6, surface: 'segments', opacity: 0.3, shape: lungs, min: [-1.5, 11.6, -1], max: [1.5, 14.5, 0.9], cell: 0.05 },
   { name: 'Stomach', color: 0xd08a7a, surface: 'capsule', opacity: 0.4, shape: blend(0.2,

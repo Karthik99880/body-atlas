@@ -95,7 +95,12 @@ nav [data-system='all'], nav [data-system='bones'], nav [data-system='whole-body
 .tag:active { transform: translateY(-50%) scale(0.97); }
 .tag span, .tag strong { display: block; }
 .tag strong { font-size: 1rem; }
-.tag.outside strong { color: var(--warn); }
+.tag.outside { color: var(--warn); }
+.tag.part { max-width: 150px; padding: 8px 12px; background: rgb(255 255 255 / 0.94); border-radius: 12px; pointer-events: none; }
+.tag.part strong { font-size: 0.875rem; color: var(--navy); }
+.tag.part span { font-size: 0.75rem; color: var(--muted); }
+#tags line.part { stroke: var(--navy); stroke-width: 1.5; stroke-opacity: 0.75; }
+#tags circle.part { fill: var(--navy); stroke-width: 2.5; }
 
 #bar { padding: 8px 16px; }
 #tour, #tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; }
@@ -250,7 +255,9 @@ dt { color: var(--muted); }
   #tour button { padding: 9px 12px; font-size: 0.9rem; }
   #tour-step { min-width: 0; font-size: 0.85rem; }
   .tag { max-width: 36%; padding: 5px 9px; font-size: 0.75rem; }
-  .tag strong { font-size: 0.8125rem; }
+  .tag.part { max-width: 108px; padding: 5px 9px; }
+  .tag.part strong { font-size: 0.75rem; }
+  .tag.part span { font-size: 0.6875rem; }
   #report { padding: 28px 20px; border-radius: 32px 32px 0 0; overflow: visible; }
   footer { padding: 16px 20px; background: var(--panel); }
   #when { display: block; height: 44px; margin: 0; }
