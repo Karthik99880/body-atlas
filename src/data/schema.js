@@ -1,4 +1,4 @@
-export const SYSTEMS = ['blood', 'heart', 'liver', 'kidneys', 'pancreas', 'thyroid', 'bones', 'urinary', 'whole-body'];
+export const SYSTEMS = ['thyroid', 'heart', 'liver', 'pancreas', 'kidneys', 'urinary', 'bones', 'blood', 'whole-body'];
 
 export const FLAGS = ['low', 'normal', 'high', 'abnormal', 'unclassified'];
 

@@ -3,18 +3,21 @@ import { SYSTEMS } from './data/schema.js';
 import { createFlat } from './scene/flat.js';
 import { createScene } from './scene/scene.js';
 
+const EVERYWHERE = ['blood', 'whole-body'];
+const PLACED = SYSTEMS.filter((system) => !EVERYWHERE.includes(system));
+
 export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
   const stopList = () => [...SYSTEMS.filter((system) => tests(system)), 'doctor'];
   const calmQuery = matchMedia('(prefers-reduced-motion: reduce)');
   let body = null;
   let current = 'all';
   let touring = false;
-  let exploring = false;
   let isolated = false;
   let narrating = false;
   let paused = false;
   let voice = null;
   let tags = [];
+  const rail = matchMedia('(min-width: 861px)');
 
   const pressed = (button, on) => button.setAttribute('aria-pressed', on);
 
@@ -38,8 +41,15 @@ export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
     if (!tags.length) return;
     const { clientWidth: width, clientHeight: height } = $('view');
     const narrow = width < 560;
+    const box = $('view').getBoundingClientRect();
+    for (const tag of tags.filter((item) => item.menu)) {
+      const row = tag.button.getBoundingClientRect();
+      tag.edge = row.right - box.left;
+      tag.y = row.top + row.height / 2 - box.top;
+    }
+    const left = rail.matches ? $('systems').offsetWidth + 28 : narrow ? 6 : 24;
     for (const side of [0, 1]) {
-      const column = tags.filter((tag) => tag.side === side);
+      const column = tags.filter((tag) => !tag.menu && tag.side === side);
       const space = narrow ? 8 : 24;
       const total = column.reduce((sum, tag) => sum + tag.button.offsetHeight + space, -space);
       let top = Math.max(4, (height - total) / 2);
@@ -47,7 +57,7 @@ export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
         tag.y = top + tag.button.offsetHeight / 2;
         top += tag.button.offsetHeight + space;
         tag.button.style.top = `${tag.y}px`;
-        tag.button.style[side ? 'right' : 'left'] = narrow ? '6px' : '4%';
+        tag.button.style[side ? 'right' : 'left'] = `${side ? (narrow ? 6 : 24) : left}px`;
         tag.edge = side ? tag.button.offsetLeft : tag.button.offsetLeft + tag.button.offsetWidth;
       });
     }
@@ -70,20 +80,35 @@ export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
     const lines = svg('svg', { 'aria-hidden': 'true' });
     const overview = !SYSTEMS.includes(current);
     const narrow = $('view').clientWidth < 560;
-    const items = !exploring || current === 'doctor' ? []
+    const items = current === 'doctor' || (overview && rail.matches) ? []
       : overview
-        ? SYSTEMS.filter(tests).map((system) => ({ system, title: titleOf(system), outside: outside(system), onclick: () => onSelect(system) }))
+        ? PLACED.filter(tests).map((system) => ({ system, title: titleOf(system), outside: outside(system), onclick: () => onSelect(system) }))
         : tagsFor(current).slice(0, narrow ? 4 : 6).map((tag) => ({ ...tag, system: current }));
     if (overview && body) items.sort((a, b) => body.anchor(a.system).y - body.anchor(b.system).y);
     tags = items.map(({ system, title, value, outside, onclick }, i) => {
       const button = el('button', { type: 'button', className: outside ? 'tag outside' : 'tag', onclick }, el('span', {}, title));
       if (value) button.append(el('strong', {}, value));
-      const line = svg('line', {});
-      const dot = svg('circle', { r: 3.5 });
+      const tone = outside ? 'outside' : '';
+      const line = svg('line', { class: tone });
+      const dot = svg('circle', { r: 3.5, class: tone });
       lines.append(line, dot);
       return { button, line, dot, system, side: i % 2 };
     });
     $('tags').replaceChildren(lines, ...tags.map((tag) => tag.button));
+    if (overview && current !== 'doctor' && rail.matches) {
+      for (const button of $('systems').children) {
+        const { system } = button.dataset;
+        if (!PLACED.includes(system) || !tests(system)) continue;
+        const tone = outside(system) ? 'outside' : '';
+        const line = svg('line', { class: tone });
+        const dot = svg('circle', { r: 3.5, class: tone });
+        lines.append(line, dot);
+        const lit = (on) => { for (const mark of [line, dot]) mark.classList.toggle('lit', on); };
+        button.onpointerenter = button.onfocus = () => lit(true);
+        button.onpointerleave = button.onblur = () => lit(false);
+        tags.push({ button, line, dot, system, menu: true });
+      }
+    }
     layoutTags();
     moveLines();
   }
@@ -100,8 +125,6 @@ export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
     const changed = system !== current;
     current = system;
     if (changed) isolated = false;
-    if (system !== 'all') exploring = true;
-    $('welcome').hidden = exploring;
     const organ = SYSTEMS.includes(system);
     $('isolate').disabled = !organ || body?.flat;
     pressed($('isolate'), isolated);
@@ -110,7 +133,7 @@ export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
     const stop = stops.indexOf(system);
     if (touring && stop < 0) touring = false;
     $('tour').hidden = !touring;
-    $('start').hidden = touring || !exploring;
+    $('start').hidden = touring || system === 'all';
     if (touring) {
       $('tour-step').textContent = `${stop + 1} of ${stops.length}: ${titleOf(system)}`;
       $('tour-back').disabled = stop === 0;
@@ -129,7 +152,7 @@ export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
     else endTour();
   };
   const startTour = () => { touring = true; onSelect(stopList()[0]); $('tour-next').focus(); };
-  function endTour() { touring = false; exploring = true; onSelect('all'); $('start').focus(); }
+  function endTour() { touring = false; onSelect('all'); $('welcome-tour').focus(); }
 
   function setCalm(on) {
     pressed($('calm'), on);
@@ -166,7 +189,6 @@ export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
 
   $('welcome-tour').onclick = startTour;
   $('start').onclick = startTour;
-  $('welcome-explore').onclick = () => { exploring = true; show(current); };
   $('tour-back').onclick = () => go(-1);
   $('tour-next').onclick = () => go(1);
   $('tour-end').onclick = endTour;
@@ -192,6 +214,8 @@ export function createStage({ onSelect, tagsFor, storyFor, tests, outside }) {
   calmQuery.onchange = () => setCalm(calmQuery.matches);
   for (const box of $('layers').querySelectorAll('input')) box.onchange = () => body?.setLayer(box.value, box.checked);
   document.addEventListener('click', (event) => { if (!$('layers').contains(event.target)) $('layers').open = false; });
+  $('systems').addEventListener('scroll', () => { layoutTags(); moveLines(); }, { passive: true });
+  rail.onchange = () => body && showTags();
   addEventListener('pagehide', () => window.speechSynthesis?.cancel());
   new ResizeObserver(() => { layoutTags(); moveLines(); }).observe($('view'));
   if (window.speechSynthesis) speechSynthesis.onvoiceschanged = findVoice;

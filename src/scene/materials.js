@@ -1,43 +1,42 @@
-import { AdditiveBlending, Color, MeshPhysicalMaterial, ShaderMaterial } from 'three';
+import { Color, MeshPhysicalMaterial, ShaderMaterial } from 'three';
 
 export const time = { value: 0 };
 export const breath = { value: 0 };
 
 const FACING = 'float facing = abs(dot(normalize(vNormal), normalize(vView)));';
 
-export function glass(color, { base, rim, scan = 0 }) {
+export function glass(color, { base, rim }) {
   return new ShaderMaterial({
     uniforms: {
-      uColor: { value: new Color(color) }, uBase: { value: base }, uRim: { value: rim }, uScan: { value: scan },
-      uGlow: { value: 0 }, uFade: { value: 1 }, uTime: time, uBreath: breath,
+      uColor: { value: new Color(color) }, uInk: { value: new Color(0x1f3157) },
+      uBase: { value: base }, uRim: { value: rim },
+      uGlow: { value: 0 }, uFade: { value: 1 }, uBreath: breath,
     },
     vertexShader: `
       uniform float uBreath;
       varying vec3 vNormal, vView;
-      varying float vHeight;
       void main() {
-        float chest = exp(-pow((position.y - 12.9) / 1.3, 2.0)) * (1.0 - smoothstep(1.5, 1.9, abs(position.x)));
+        float h = (position.y - 12.9) / 1.3;
+        float chest = exp(-h * h) * (1.0 - smoothstep(1.5, 1.9, abs(position.x)));
         vec3 moved = position + vec3(position.x * 0.02, 0.0, position.z * 0.05) * chest * uBreath;
         vec4 view = modelViewMatrix * vec4(moved, 1.0);
         vNormal = normalMatrix * normal;
         vView = -view.xyz;
-        vHeight = moved.y;
         gl_Position = projectionMatrix * view;
       }`,
     fragmentShader: `
-      uniform vec3 uColor;
-      uniform float uBase, uRim, uScan, uGlow, uFade, uTime;
+      uniform vec3 uColor, uInk;
+      uniform float uBase, uRim, uGlow, uFade;
       varying vec3 vNormal, vView;
-      varying float vHeight;
       void main() {
         ${FACING}
-        float edge = 1.0 - facing;
-        float line = exp(-pow((vHeight - (9.0 + 8.6 * sin(uTime * 0.35))) * 6.0, 2.0)) * uScan;
-        float alpha = uBase + pow(edge, 2.2) * uRim + line + uGlow * (0.06 + edge * 0.35);
-        gl_FragColor = vec4(uColor, alpha * uFade);
+        float edge = pow(max(0.0, 1.0 - facing), 1.45);
+        vec3 tint = mix(uColor, uInk, 0.8 * edge);
+        float alpha = uBase + uRim * edge + uGlow * (0.12 + 0.1 * edge);
+        gl_FragColor = vec4(tint, min(alpha, 0.96) * uFade);
         #include <colorspace_fragment>
       }`,
-    transparent: true, depthWrite: false, blending: AdditiveBlending,
+    transparent: true, depthWrite: false,
   });
 }
 
@@ -65,8 +64,8 @@ export function blood(color, direction) {
       void main() {
         ${FACING}
         float pulse = pow(0.5 + 0.5 * sin(vAlong * 5.0 - uDirection * uTime * 4.0), 8.0);
-        vec3 lit = uColor * (0.35 + facing * 0.5 + uGlow * 0.4) + mix(uColor, vec3(1.0), 0.45) * pulse * (0.55 + uGlow * 0.6);
-        gl_FragColor = vec4(lit, 0.9 * uFade);
+        float light = 0.52 + 0.42 * facing + 0.18 * uGlow + pulse * (0.58 + 0.18 * uGlow);
+        gl_FragColor = vec4(uColor * light, 0.9 * uFade);
         #include <colorspace_fragment>
       }`,
     transparent: true,

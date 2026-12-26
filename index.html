@@ -10,12 +10,12 @@
 <body>
   <div class="app">
     <header>
-      <button id="case-file" class="case-file" type="button" aria-haspopup="dialog">
-        <img id="portrait" width="56" height="56" alt="">
-        <span><strong id="patient-name"></strong><small>Open case file</small></span>
-      </button>
       <h1>Body Atlas</h1>
       <div id="files">
+        <button id="case-file" class="case-file" type="button" aria-haspopup="dialog">
+          <img id="portrait" width="36" height="36" alt="">
+          <span><strong id="patient-name"></strong><small>Report details</small></span>
+        </button>
         <button id="save" type="button" hidden>Save reports to a file</button>
         <button id="open" class="main" type="button">Open a report</button>
         <input id="file" type="file" accept=".pdf,.json,image/*" multiple hidden>
@@ -29,16 +29,6 @@
         <p id="stage-status" role="status">Building the 3D body...</p>
         <div id="tags"></div>
         <span id="organ-name" hidden></span>
-        <section id="welcome" aria-labelledby="welcome-title">
-          <h2 id="welcome-title">Your results at a glance</h2>
-          <dl id="counts"></dl>
-          <p id="intro"></p>
-          <p id="made-up">This example is made up. Open your own PDF, scan or photo to see your results. It is read on this device and never uploaded.</p>
-          <div>
-            <button id="welcome-tour" class="main" type="button">Start guided tour</button>
-            <button id="welcome-explore" type="button">Explore freely</button>
-          </div>
-        </section>
         <small id="caption">Illustrative anatomy. Not a scan of you.</small>
       </div>
       <div id="bar">
@@ -49,7 +39,7 @@
           <button id="tour-end" type="button">End tour</button>
         </div>
         <div id="tools" role="toolbar" aria-label="View controls">
-          <button id="start" type="button" hidden>Start guided tour</button>
+          <button id="start" type="button" hidden>Take the tour</button>
           <button id="reset" type="button">Reset view</button>
           <button id="isolate" type="button" aria-pressed="false" disabled>Isolate organ</button>
           <details id="layers">
@@ -75,6 +65,11 @@
         <div><small id="when-first"></small><small id="when-last"></small></div>
       </div>
       <h2 id="report-title"></h2>
+      <div id="welcome">
+        <p id="made-up">This example is made up. Open your own PDF, scan or photo to see your results. It is read on this device and never uploaded.</p>
+        <button id="welcome-tour" class="main" type="button">Take the tour, head to toe</button>
+        <p id="intro"></p>
+      </div>
       <p id="report-summary" role="status"></p>
       <p id="story" hidden></p>
       <div id="controls">

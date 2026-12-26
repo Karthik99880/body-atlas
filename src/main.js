@@ -1,3 +1,4 @@
+import '@fontsource-variable/lexend';
 import firstReport from '#report';
 import portrait from '#portrait';
 import explanations from './content/explanations.json';
@@ -40,11 +41,30 @@ const resultsFor = (system) =>
 
 function summarise(results) {
   const inside = results.filter((r) => r.flag === 'normal').length;
-  const outside = results.filter(isOutside).length;
-  const parts = [`${inside} in range`, `${outside} outside`];
-  const unclassified = results.length - inside - outside;
+  const parts = [`${inside} in range`];
+  const unclassified = results.filter((r) => r.flag === 'unclassified').length;
   if (unclassified) parts.push(`${unclassified} unclassified`);
   return parts.join(', ');
+}
+
+function headline(first, second, tone = '') {
+  $('report-title').replaceChildren(el('span', {}, first), ' ', el('span', { className: tone }, second));
+}
+
+function headlineFor(system) {
+  if (system === 'doctor') {
+    const asking = report.results.filter((r) => r.flag !== 'normal').length;
+    return headline(titleOf(system), `${asking} ${asking === 1 ? 'result' : 'results'} to ask about`);
+  }
+  if (system === 'changes') return headline(titleOf(system), 'between your reports');
+  const results = resultsFor(system);
+  const outside = results.filter(isOutside).length;
+  if (system === 'all') {
+    return headline(`${outside} of ${results.length} results`, `${outside === 1 ? 'is' : 'are'} outside the lab range`, outside ? 'warn' : 'good');
+  }
+  if (!results.length) return headline(titleOf(system), 'not tested in this report');
+  return outside ? headline(titleOf(system), `${outside} of ${results.length} outside the lab range`, 'warn')
+    : headline(titleOf(system), 'nothing outside the lab range', 'good');
 }
 
 function markerBar(r) {
@@ -121,7 +141,7 @@ function renderResults() {
   const linked = search(report.results.filter((r) => r.alsoAffects.includes(current)), options);
   $('report-summary').textContent =
     found.length === all.length ? summarise(all) : `Showing ${found.length} of ${all.length}`;
-  $('results').replaceChildren(...found.map(resultRow));
+  $('results').replaceChildren(...[...found.filter(isOutside), ...found.filter((r) => !isOutside(r))].map(resultRow));
   if (!found.length) $('results').append(el('li', { className: 'empty' }, 'No results match. Try another word or filter.'));
   $('linked').hidden = !linked.length;
   $('linked-results').replaceChildren(...linked.map(resultRow));
@@ -130,7 +150,7 @@ function renderResults() {
 function renderDoctor() {
   const outside = priorities(report.results);
   const unclassified = report.results.filter((r) => r.flag === 'unclassified');
-  $('report-summary').textContent = `${outside.length + unclassified.length} results to ask about`;
+  $('report-summary').textContent = '';
   $('doctor-list').replaceChildren(
     el('p', {}, 'Ordered by distance from the lab range. That is not the same as medical importance, so ask your doctor what matters most.'),
     el('ol', {}, ...[...outside, ...unclassified].map((r) => el('li', {}, questionFor(r)))),
@@ -189,11 +209,6 @@ const tagsFor = (system) => {
 };
 
 function buildWelcome() {
-  const outside = report.results.filter(isOutside).length;
-  const inside = report.results.filter((r) => r.flag === 'normal').length;
-  const counts = { 'In range': inside, 'Outside range': outside, Unclassified: report.results.length - inside - outside };
-  $('counts').replaceChildren(...Object.entries(counts).map(([label, count]) =>
-    el('div', {}, el('dt', {}, label), el('dd', {}, String(count)))));
   $('made-up').hidden = !example;
   $('intro').textContent = narration.intro;
 }
@@ -206,7 +221,8 @@ function showSystem(system) {
   current = system;
   const doctor = system === 'doctor';
   const changes = system === 'changes';
-  $('report-title').textContent = titleOf(system);
+  headlineFor(system);
+  $('welcome').hidden = system !== 'all';
   for (const id of ['controls', 'results', 'linked']) $(id).hidden = doctor || changes;
   $('doctor').hidden = !doctor;
   $('changes').hidden = !changes;
@@ -227,11 +243,11 @@ function buildMenu() {
   for (const system of ['all', ...SYSTEMS, ...(reports.length > 1 ? ['changes'] : []), 'doctor']) {
     const results = resultsFor(system);
     const outside = results.filter(isOutside).length;
-    const count = `${results.length} ${results.length === 1 ? 'test' : 'tests'}`;
-    const note = system === 'doctor' ? 'Priorities and questions' : system === 'changes' ? 'Between your reports' : outside ? `${count}, ${outside} outside` : count;
+    const note = ['doctor', 'changes'].includes(system) ? '' : outside ? `${outside} outside` : `${results.length} ${results.length === 1 ? 'test' : 'tests'}`;
     const button = el('button', { type: 'button', onclick: () => showSystem(system) },
       el('span', {}, titleOf(system)), el('small', {}, note));
     button.dataset.system = system;
+    button.className = outside && system !== 'doctor' ? 'outside' : '';
     $('systems').append(button);
   }
 }
