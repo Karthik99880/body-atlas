@@ -4,10 +4,12 @@ import { createWorker } from 'tesseract.js';
 import decoders from '#decoders';
 import { extractReport } from '../extract/index.js';
 import { crossCheck, pdfWords, rowsOf, tidyUnit } from './rows.js';
+import { boundedScale } from './limits.js';
 
 globalThis.pdfjsWorker = pdfWorker;
 
 const MAX_PAGES = 40;
+const MAX_FILE_SIZE = 100 * 1024 * 1024;
 const SCAN_WIDTH = 2400;
 const SECOND_LOOK = 1.25;
 const bytesOf = (base64) => Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
@@ -88,7 +90,7 @@ async function readPdf(file, onProgress) {
       const { fnArray, argsArray } = await page.getOperatorList();
       const hidden = fnArray.some((code, i) => code === OPS.setTextRenderingMode && argsArray[i][0] === 3);
       const hasText = !hidden && (await page.getTextContent()).items.some((item) => item.str?.trim());
-      const viewport = page.getViewport({ scale: (hasText ? 1100 : SCAN_WIDTH) / plain.width });
+      const viewport = page.getViewport({ scale: boundedScale(plain.width, plain.height, (hasText ? 1100 : SCAN_WIDTH) / plain.width, SECOND_LOOK) });
       const { canvas, context } = canvasOf(viewport.width, viewport.height);
       await page.render({ canvas, canvasContext: context, viewport, intent: 'print' }).promise;
       const rows = hasText ? rowsOf(await pdfWords(page, viewport)) : [];
@@ -121,13 +123,14 @@ async function readImage(file, onProgress) {
   const image = await createImageBitmap(file).catch(() => {
     throw new Error('This browser can\'t open that kind of picture. Save it as a JPG or PNG and try again.');
   });
-  const scale = Math.min(3, SCAN_WIDTH / image.width);
+  const scale = boundedScale(image.width, image.height, Math.min(3, SCAN_WIDTH / image.width), SECOND_LOOK);
   const { canvas, context } = canvasOf(image.width * scale, image.height * scale);
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   return [await ocr(canvas, (part) => onProgress('Reading the picture', part))];
 }
 
 export async function readFile(file, onProgress) {
+  if (file.size > MAX_FILE_SIZE) throw new Error('This file is too large. Choose a smaller file and try again.');
   if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) return readPdf(file, onProgress);
   if (file.type.startsWith('image/') || /\.hei[cf]$/i.test(file.name)) return readImage(file, onProgress);
   throw new Error('Choose a PDF, a picture, or a file saved by Body Atlas.');
