@@ -136,6 +136,8 @@ footer { grid-area: footer; padding: 4px 24px 14px; font-size: 0.8125rem; color:
 input[type='range'] { width: 100%; accent-color: var(--good); }
 input[type='checkbox'] { accent-color: var(--good); }
 
+.explain .unsure { margin-top: 14px; }
+.explain .english { color: var(--muted); font-size: 0.8125rem; }
 #controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 14px 0 10px; }
 #controls label, #review label { color: var(--muted); font-size: 0.8125rem; }
 #controls input, #controls select, #notes, #review input:not([type='checkbox']), #review select {

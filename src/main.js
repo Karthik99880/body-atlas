@@ -2,6 +2,7 @@ import '@fontsource-variable/lexend';
 import firstReport from '#report';
 import portrait from '#portrait';
 import explanations from './content/explanations.json';
+import { headingIn, labelIn, translated } from './content/languages.js';
 import narration from './content/narration.json';
 import { SYSTEMS, validateReport } from './data/schema.js';
 import {
@@ -99,10 +100,16 @@ function trendChart(r) {
 function explanationOf(r) {
   const entry = explanations[r.testId ?? r.id];
   if (!entry) return [el('p', {}, 'No explanation has been added for this test yet.')];
+  const language = $('language').value;
   const parts = EXPLANATION_PARTS.flatMap(([key, heading]) => {
     const text = key === 'suggests' ? entry.suggests[r.flag] : entry[key];
-    return text ? [el('h4', {}, heading), el('p', {}, text)] : [];
+    if (!text) return [];
+    const own = translated(r.testId ?? r.id, key === 'suggests' ? `suggests.${r.flag}` : key, text, language);
+    const lang = own ? language : 'en';
+    const both = own && ['risks', 'clinician'].includes(key) ? el('p', { lang: 'en', className: 'english' }, text) : '';
+    return [el('h4', { lang }, own ? headingIn(language, key) : heading), el('p', { lang }, own ?? text), both];
   });
+  if (parts.some((part) => part.lang === language) && language !== 'en') parts.unshift(el('p', { lang: language, className: 'unsure' }, labelIn(language)));
   const sources = entry.sources.map(({ title, url }) =>
     el('li', {}, el('a', { href: url, target: '_blank', rel: 'noreferrer' }, title)));
   return [...parts, el('h4', {}, 'Sources'), el('ul', {}, ...sources)];
@@ -370,7 +377,14 @@ function saveReports() {
   unsaved = false;
 }
 
+function changeLanguage() {
+  const open = [...document.querySelectorAll('#report .result details[open]')].map((details) => details.dataset.id);
+  renderResults();
+  for (const details of document.querySelectorAll('#report .result details')) details.open = open.includes(details.dataset.id);
+}
+
 function listen() {
+  $('language').onchange = changeLanguage;
   $('search').oninput = renderResults;
   $('filter').onchange = renderResults;
   $('case-file').onclick = () => $('case-dialog').showModal();
