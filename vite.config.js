@@ -7,9 +7,9 @@ import { validateExplanations, validateReport } from './src/data/schema.js';
 
 const path = (name) => fileURLToPath(new URL(name, import.meta.url));
 
-const POLICY = [
+const policy = (connect) => [
   "default-src 'none'", "script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:", "style-src 'unsafe-inline'",
-  "img-src data: blob:", 'font-src data: blob:', 'worker-src blob:', "connect-src 'none'", "form-action 'none'", "base-uri 'none'",
+  "img-src data: blob:", 'font-src data: blob:', 'worker-src blob:', `connect-src ${connect}`, "form-action 'none'", "base-uri 'none'",
 ].join('; ');
 
 function embeddedReaders() {
@@ -29,7 +29,7 @@ function embeddedReaders() {
   };
 }
 
-function oneFile() {
+function oneFile(online) {
   return {
     name: 'one-file',
     enforce: 'post',
@@ -50,8 +50,8 @@ function oneFile() {
         }
         delete bundle[file];
       }
-      page.source = html.replace('<head>', () => `<head>\n  <meta http-equiv="Content-Security-Policy" content="${POLICY}">`);
-      page.fileName = 'BodyAtlas.html';
+      page.source = html.replace('<head>', () => `<head>\n  <meta http-equiv="Content-Security-Policy" content="${policy(online ? "'self'" : "'none'")}">`);
+      page.fileName = online ? 'BodyAtlasMedGemma.html' : 'BodyAtlas.html';
     },
   };
 }
@@ -71,6 +71,6 @@ export default defineConfig(({ mode }) => {
   return {
     resolve: { alias: { '#report': report, '#portrait': portrait || path('src/assets/avatar.svg') } },
     build: { assetsInlineLimit: () => true, outDir: own ? privateFolder : 'dist', emptyOutDir: false, chunkSizeWarningLimit: 3000, modulePreload: false },
-    plugins: [embeddedReaders(), oneFile()],
+    plugins: [embeddedReaders(), oneFile(mode === 'medgemma')],
   };
 });

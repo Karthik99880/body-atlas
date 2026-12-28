@@ -26,6 +26,17 @@ test('invented rows are marked and skipped rows are put back', () => {
   assert.equal(rows.find((row) => row.text.startsWith('Hemoglobin')).confidence, 0);
 });
 
+test('columns can come in any order, but a value from another column is marked', () => {
+  const across = (text, top) => ({ text, top, bottom: top + 10, cells: [0, 200, 300, 400, 500].map((left) => ({ left, right: left + 60 })), confidence: 90 });
+  const rows = [across('Homocysteine\t5.0 - 15.0\tumol/L\t18.6\t16.2', 0), across('Serum Lipase\t13 - 60\tU/L\t71\t55', 20), across('Fructosamine\t200 - 285\tumol/L\t301\t322', 40)];
+  const lines = ['Homocysteine\t18.6\tumol/L\t5.0 - 15.0\t\tPrevious: 08/06/2026 16.2', 'Serum Lipase\t71\tU/L\t13 - 60\t\tPrevious: 08/06/2026 55', 'Fructosamine\t301\tumol/L\t200 - 285\t\tPrevious: 08/06/2026 322'];
+  assert.deepEqual(doubleCheck(lines, rows).map((row) => row.confidence), [100, 100, 100]);
+  const swapped = lines.with(1, 'Serum Lipase\t55\tU/L\t13 - 60\t\tPrevious: 08/06/2026 71');
+  assert.deepEqual(doubleCheck(swapped, rows).map((row) => row.confidence), [100, 0, 100]);
+  const lost = lines.with(1, 'Serum Lipase\t71\tU/L\t13 - 60');
+  assert.deepEqual(doubleCheck(lost, rows).map((row) => row.confidence), [100, 0, 100]);
+});
+
 test('only pages the first reader finds clear are allowed', () => {
   assert.deepEqual([80, 45, 0].map((clarity) => clearEnough({ clarity })), [true, false, false]);
 });

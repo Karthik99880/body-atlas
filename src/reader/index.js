@@ -3,6 +3,7 @@ import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.min.mjs';
 import { createWorker } from 'tesseract.js';
 import decoders from '#decoders';
 import { extractReport } from '../extract/index.js';
+import { readWithMedGemma } from './medgemma.js';
 import { evenLight } from './light.js';
 import { crossCheck, pdfWords, rowsOf, tidyUnit } from './rows.js';
 
@@ -30,7 +31,7 @@ function canvasOf(width, height) {
 
 async function pictureOf(canvas) {
   const blob = await new Promise((done) => canvas.toBlob(done, 'image/jpeg', 0.85));
-  return { url: URL.createObjectURL(blob), width: canvas.width, height: canvas.height };
+  return { blob, url: URL.createObjectURL(blob), width: canvas.width, height: canvas.height };
 }
 
 let engine = null;
@@ -77,7 +78,11 @@ export async function closeOcr() {
   await worker?.terminate();
 }
 
-async function readPdf(file, onProgress) {
+const online = import.meta.env.MODE === 'medgemma';
+
+const improve = (sheet, onSend, allowed) => (online ? readWithMedGemma(sheet, allowed, onSend) : sheet);
+
+async function readPdf(file, onProgress, allowed) {
   const task = getDocument({
     data: new Uint8Array(await file.arrayBuffer()), BinaryDataFactory: EmbeddedDecoders, wasmUrl: 'embedded/',
     useWorkerFetch: false, isEvalSupported: false, verbosity: 0,
@@ -105,7 +110,7 @@ async function readPdf(file, onProgress) {
       const found = scan && hasText && inspect(scan.rows);
       const likely = (read) => read.unreadable.some((u) => u.likely);
       if (scan && (!hasText || found.sources.length || (likely(found) && !likely(text)))) {
-        sheets.push(scan);
+        sheets.push(await improve(scan, () => onProgress(`MedGemma is reading page ${number} of ${pdf.numPages}`, (number - 0.1) / pdf.numPages), allowed));
       } else {
         if (scan) URL.revokeObjectURL(scan.picture.url);
         sheets.push({ rows, picture: await pictureOf(canvas), scanned: false });
@@ -122,7 +127,7 @@ async function readPdf(file, onProgress) {
   }
 }
 
-async function readImage(file, onProgress) {
+async function readImage(file, onProgress, allowed) {
   onProgress('Reading the picture', 0);
   const image = await createImageBitmap(file).catch(() => {
     throw new Error('This browser can\'t open that kind of picture. Save it as a JPG or PNG and try again.');
@@ -130,11 +135,14 @@ async function readImage(file, onProgress) {
   const scale = Math.min(3, SCAN_WIDTH / image.width);
   const { canvas, context } = canvasOf(image.width * scale, image.height * scale);
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  return [await ocr(canvas, (part) => onProgress('Reading the picture', part))];
+  const sheet = await ocr(canvas, (part) => onProgress('Reading the picture', part));
+  return [await improve(sheet, () => onProgress('MedGemma is reading the picture', 0.9), allowed)];
 }
 
-export async function readFile(file, onProgress) {
-  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) return readPdf(file, onProgress);
-  if (file.type.startsWith('image/') || /\.hei[cf]$/i.test(file.name)) return readImage(file, onProgress);
+export async function readFile(file, onProgress, askFirst) {
+  let answer;
+  const allowed = () => (answer ??= askFirst());
+  if (file.type === 'application/pdf' || /\.pdf$/i.test(file.name)) return readPdf(file, onProgress, allowed);
+  if (file.type.startsWith('image/') || /\.hei[cf]$/i.test(file.name)) return readImage(file, onProgress, allowed);
   throw new Error('Choose a PDF, a picture, or a file saved by Body Atlas.');
 }

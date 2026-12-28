@@ -177,10 +177,17 @@ function identify(label, panel) {
   return test && (test.id !== 'microalb' || /\burin(?:e|ary)\b/.test(name)) ? test : null;
 }
 
-function splitLine(line, panel) {
+function otherTest(label) {
+  const name = key(label);
+  const known = [name, name.replace(extras, '')].some(text => labels.has(text) || urineLabels.has(text));
+  const id = name.replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '');
+  return !known && /\p{L}{2}/u.test(name) ? { id: 'other-' + id, name: label, panel: 'Other tests', system: 'other' } : null;
+}
+
+function splitLine(line, panel, others) {
   if (/[|\t]/.test(line)) {
     const [label, ...fields] = line.split(/[|\t]/).map(field => field.trim());
-    const test = identify(label, panel);
+    const test = identify(label, panel) ?? (others ? otherTest(label) : null);
     if (test) {
       if (!fields[0] || fields[0] === '-') return null;
       return { test, fields: fields.filter(field => field && field !== '-') };
@@ -248,20 +255,20 @@ function splitInline(text, id) {
   return [...fields, ...tail];
 }
 
-function parseResult(raw, panel, page, reportDate) {
+function parseResult(raw, panel, page, reportDate, others) {
   const line = raw.replace(/\s+/g, ' ');
-  return (raw.includes('\t') && parseLine(raw, panel, page, reportDate)) || parseLine(line, panel, page, reportDate);
+  return (raw.includes('\t') && parseLine(raw, panel, page, reportDate, others)) || parseLine(line, panel, page, reportDate, others);
 }
 
-function parseLine(line, panel, page, reportDate) {
-  const split = splitLine(line, panel);
+function parseLine(line, panel, page, reportDate, others) {
+  const split = splitLine(line, panel, others);
   if (!split || missing.test(line)) return null;
   const { test, fields } = split;
   const current = reading(fields.shift() ?? '', test.id);
   if (!current) return null;
   const history = [];
   let flag = null, unitText = null, range = null, date = null, note = null;
-  for (const field of fields) {
+  for (const [index, field] of fields.entries()) {
     const previous = field.match(/^(?:previous|prev|history)\s*:?\s*(.+)$/i);
     const dated = field.replace(/^date\s*:\s*/i, '');
     if (previous) {
@@ -280,6 +287,7 @@ function parseLine(line, panel, page, reportDate) {
     else if (!note && /^note:\s*\S/i.test(field)) note = field.replace(/^note:\s*/i, '');
     else if (!unitText && unit.test(field)) unitText = field;
     else if (!flag && flags.has(key(field))) flag = flags.get(key(field));
+    else if (test.system === 'other' && index === 0 && field.length <= 20 && !reference(field, test.id)) unitText = field;
     else if (!range) {
       range = reference(field, test.id);
       if (!range) return null;
@@ -301,8 +309,8 @@ function looksLikeResult(raw, panel) {
   return words.some((word) => unit.test(word)) && words.some((word) => numeric.test(word));
 }
 
-export function readLine(text, { panel = null, page = 1, date = null } = {}) {
-  return parseResult(text.trim(), panel, page, date);
+export function readLine(text, { panel = null, page = 1, date = null, others = false } = {}) {
+  return parseResult(text.trim(), panel, page, date, others);
 }
 
 export function amend(result, { valueText, unit, range }) {
@@ -334,7 +342,7 @@ const dateHeader = /^(?:report date|date of report|date)\s*:\s*(.*)$/i;
 const looseDate = /\b(?:report(?:ed)?(?: date| on)?|collect(?:ed|ion)(?: date| on)?)\s*:?\s*(\d\S+)/i;
 const nameHeader = /^(?:patient(?: name)?|display name)\s*:\s*(.*)$/i;
 
-export function extractReport(pages) {
+export function extractReport(pages, { others = () => false } = {}) {
   if (!Array.isArray(pages) || pages.some(page => typeof page !== 'string')) {
     throw new TypeError('Expected an array of page texts');
   }
@@ -399,7 +407,12 @@ export function extractReport(pages) {
       }
       if (panel === 'Urine routine' && urineParts.test(heading)) continue;
       if (/^(?:test(?: name)?|parameter|investigation)[\s|]+(?:result|value)\b/i.test(line)) continue;
-      const result = parseResult(line, panel, page, patient.reportDate);
+      const fromModel = others(sheet, index);
+      if (fromModel && !line.includes('\t')) {
+        panel = null;
+        continue;
+      }
+      const result = parseResult(line, panel, page, patient.reportDate, fromModel);
       if (!result) {
         problem('Unrecognised test or unclear result fields');
         continue;

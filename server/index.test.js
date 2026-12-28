@@ -3,7 +3,7 @@ import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { after, before, test } from 'node:test';
 import { extractReport } from '../src/extract/index.js';
-import { createApp } from './index.js';
+import { createApp, linesOf } from './index.js';
 
 const PNG = Buffer.from('89504e470d0a1a0a00', 'hex');
 const row = (name, value, unit, range, flag = '') => ({ section: 'Complete Blood Count', name, value, unit, range, flag });
@@ -33,6 +33,17 @@ test('a page becomes lines the report parser accepts', async () => {
   assert.equal(report.patient.reportDate, '2026-11-02');
   assert.deepEqual(report.results.map((r) => [r.id, r.valueText, r.unit, r.flag]), [['hb', '9.8', 'g/dL', 'low']]);
   assert.equal(unreadable.length, 1);
+});
+
+test('earlier results keep their date, from the cell or the column heading', () => {
+  const rows = [{ ...row('HbA1c', '7.4', '%', '4.0-5.6'), previous: '7.9' }, { ...row('LDL', '158', 'mg/dL', '<100'), previous: '10-May-2026 169' }, { ...row('HDL', '37', 'mg/dL', '40-60'), previous: '-' }];
+  const { report } = extractReport([linesOf({ date: '05/12/2026', previousDate: 'Earlier (08/06/2026)', rows }).join('\n')]);
+  assert.deepEqual(report.results.map((r) => r.history.map((p) => [p.date, p.value])), [[['2026-06-08', 7.9]], [['2026-05-10', 169]], []]);
+});
+
+test('other websites can\'t use the reader', async () => {
+  const response = await fetch(`http://127.0.0.1:${app.address().port}/read`, { method: 'POST', body: PNG, headers: { Origin: 'https://example.com' } });
+  assert.equal(response.status, 403);
 });
 
 test('cut-off and broken answers are refused', async () => {

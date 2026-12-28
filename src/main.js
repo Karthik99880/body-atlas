@@ -203,6 +203,7 @@ function openResult(id) {
 
 function buildWelcome() {
   $('made-up').hidden = !example;
+  if (import.meta.env.MODE === 'medgemma') $('made-up').textContent = 'This example is made up. Open your own PDF, scan or photo to see your results. Pictures are only sent to MedGemma if you agree.';
   $('intro').textContent = narration.intro;
 }
 
@@ -235,6 +236,7 @@ function buildMenu() {
   $('systems').replaceChildren();
   for (const system of ['all', ...SYSTEMS, ...(reports.length > 1 ? ['changes'] : []), 'doctor']) {
     const results = resultsFor(system);
+    if (system === 'other' && !results.length) continue;
     const outside = results.filter(isOutside).length;
     const note = ['doctor', 'changes'].includes(system) ? '' : outside ? `${outside} outside` : `${results.length} ${results.length === 1 ? 'test' : 'tests'}`;
     const button = el('button', { type: 'button', onclick: () => showSystem(system) },
@@ -278,16 +280,21 @@ function showReport(index) {
   showSystem(current === 'changes' && reports.length < 2 ? 'all' : current);
 }
 
-function say(title, text, canContinue = false) {
+function say(title, text, canContinue = false, yes = 'Add it anyway', no = 'Leave it out') {
   $('message-title').textContent = title;
   $('message-text').textContent = text;
   $('message-yes').hidden = !canContinue;
-  $('message-no').textContent = canContinue ? 'Leave it out' : 'Close';
+  $('message-yes').textContent = yes;
+  $('message-no').textContent = canContinue ? no : 'Close';
   const dialog = $('message');
   dialog.returnValue = '';
   dialog.showModal();
   return new Promise((done) => { dialog.onclose = () => done(dialog.returnValue === 'yes'); });
 }
+
+const askFirst = () => say('Read this with MedGemma?',
+  'This page is a picture. MedGemma usually reads pictures more accurately, but the whole page, including any name on it, is sent to the Body Atlas server. It isn\'t saved there. You will check every result before it is added.',
+  true, 'Send and read', 'Read on this device only');
 
 async function readOne(file) {
   let stopped = false;
@@ -301,7 +308,7 @@ async function readOne(file) {
     if (stopped) throw new Error('stopped');
     $('busy-text').textContent = text;
     $('busy-bar').value = part;
-  });
+  }, askFirst);
   work.catch(() => {});
   try {
     return await Promise.race([work, stop]);
@@ -315,9 +322,10 @@ async function openFile(file) {
   if (/\.json$/i.test(file.name)) return openSaved(await file.text());
   const sheets = await readOne(file);
   if (!sheets) return [];
-  const read = extractReport(sheets.map((sheet) => sheet.rows.map((row) => row.text).join('\n')));
+  const read = extractReport(sheets.map((sheet) => sheet.rows.map((row) => row.text).join('\n')),
+    { others: (sheet, line) => Boolean(sheets[sheet].rows[line]?.model) });
   if (!read.report.results.length && !read.unreadable.some((item) => item.likely)) {
-    throw new Error('No lab results that Body Atlas knows were found in it.');
+    throw new Error(sheets.find((sheet) => sheet.notice)?.notice ?? 'No lab results that Body Atlas knows were found in it.');
   }
   if (read.names.length > 1 && !(await say('Is this all one person?', `${file.name} has more than one name in it: ${read.names.join(', ')}. Only add it if they are the same person.`, true))) return [];
   const checked = await reviewReport({ name: file.name, sheets, ...read });

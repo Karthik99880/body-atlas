@@ -1,6 +1,8 @@
+import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
 
 const { OLLAMA_URL = 'http://127.0.0.1:11435', MEDGEMMA_MODEL = 'medgemma2:26b', PORT = 8787 } = process.env;
+const PAGE = new URL('../dist/BodyAtlasMedGemma.html', import.meta.url);
 const MAX_BYTES = 15 * 1024 * 1024;
 const WAIT = 180_000;
 
@@ -8,19 +10,22 @@ const PROMPT = `Copy the lab results table in this picture into JSON.
 Add one row for each printed test, from top to bottom.
 Copy every number, decimal point, sign, unit and range exactly as printed.
 "section" is the heading above the test, and "flag" is a printed marker such as H or L.
+"value" is the current result. "previous" is an earlier result, with its date if one is printed beside it. "previousDate" is the date at the top of an earlier results column.
 Use an empty string for anything that is blank or that you can't read clearly. Never guess, calculate or correct a value.
 "date" is the printed report date. Leave out patient names, and add no comments or medical advice.`;
 
 const text = { type: 'string' };
 const COLUMNS = ['name', 'value', 'unit', 'range', 'flag'];
-const ROW = ['section', ...COLUMNS];
+const ROW = ['section', ...COLUMNS, 'previous'];
+const DATE = /\b\d{1,4}[-/.](?:\d\d?|[a-z]{3})[-/.]\d{2,4}\b/i;
 const FORMAT = {
   type: 'object',
   properties: {
     date: text,
+    previousDate: text,
     rows: { type: 'array', items: { type: 'object', properties: Object.fromEntries(ROW.map((name) => [name, text])), required: ROW } },
   },
-  required: ['date', 'rows'],
+  required: ['date', 'previousDate', 'rows'],
 };
 
 class Refusal extends Error {
@@ -32,14 +37,21 @@ class Refusal extends Error {
 
 const clean = (cell) => (typeof cell === 'string' ? cell.replace(/\s+/g, ' ').trim() : '');
 
-export function linesOf({ date, rows }) {
+function earlier(cell, heading) {
+  const previous = clean(cell);
+  const date = clean(heading).match(DATE)?.[0];
+  if (!/[\p{L}\p{N}]/u.test(previous)) return '';
+  return DATE.test(previous) ? `Previous: ${previous}` : date ? `Previous: ${date} ${previous}` : '';
+}
+
+export function linesOf({ date, previousDate, rows }) {
   if (!Array.isArray(rows)) throw new Refusal(502, 'MedGemma sent an answer that could not be used.');
   const lines = clean(date) ? [`Report Date: ${clean(date)}`] : [];
   let section = '';
   for (const row of rows) {
     const heading = clean(row?.section);
     if (heading && heading !== section) lines.push(section = heading);
-    if (clean(row?.name)) lines.push(COLUMNS.map((column) => clean(row[column])).join('\t'));
+    if (clean(row?.name)) lines.push([...COLUMNS.map((column) => clean(row[column])), earlier(row.previous, previousDate)].join('\t').trimEnd());
   }
   return lines;
 }
@@ -87,6 +99,12 @@ async function imageFrom(request) {
 export const createApp = (url) => createServer(async (request, response) => {
   const send = (status, body) => response.writeHead(status, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }).end(JSON.stringify(body));
   try {
+    const { origin, host } = request.headers;
+    if (origin && !origin.endsWith(`//${host}`)) throw new Refusal(403, 'Open the page from this server.');
+    if (request.method === 'GET' && request.url === '/') {
+      const page = await readFile(PAGE).catch(() => { throw new Refusal(404, 'Run npm run build:medgemma first.'); });
+      return response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN' }).end(page);
+    }
     if (request.method !== 'POST' || request.url !== '/read') throw new Refusal(404, 'Not found.');
     send(200, { lines: await readPage(await imageFrom(request), url) });
   } catch (error) {
@@ -95,5 +113,5 @@ export const createApp = (url) => createServer(async (request, response) => {
 });
 
 if (import.meta.main) {
-  createApp().listen(PORT, '127.0.0.1', () => console.log(`Reader on http://127.0.0.1:${PORT}/read, using ${MEDGEMMA_MODEL}`));
+  createApp().listen(PORT, '127.0.0.1', () => console.log(`Body Atlas with ${MEDGEMMA_MODEL}: http://127.0.0.1:${PORT}`));
 }

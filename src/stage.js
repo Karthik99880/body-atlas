@@ -4,7 +4,7 @@ import { PARTS } from './scene/parts.js';
 import { createFlat } from './scene/flat.js';
 import { createScene } from './scene/scene.js';
 
-const EVERYWHERE = ['blood', 'whole-body'];
+const EVERYWHERE = ['blood', 'whole-body', 'other'];
 const PLACED = SYSTEMS.filter((system) => !EVERYWHERE.includes(system));
 
 export function createStage({ onSelect, storyFor, tests, outside }) {

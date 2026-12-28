@@ -257,3 +257,14 @@ test('separates likely missed results from other text', () => {
   const { unreadable } = extractReport(['12 Example Road\nHaemoglobin ?? 11 g/dL\nLipoprotein(a) 22 mg/dL 0-30\nThank you']);
   assert.deepEqual(unreadable.map((item) => item.likely), [false, true, true, false]);
 });
+
+test('tests it doesn\'t know are kept only when asked, and unclear names never are', () => {
+  const page = ['Report Date: 2026-12-05', 'Urine routine', 'Cardiac markers', 'Lipoprotein (a)\t42\tmg/dL\t< 30', 'ANA Screen\tNegative\t\tNegative',
+    'Calprotectin\t61\tug/g stool\t< 50', 'Glucose\t99\tmg/dL\t70-100', 'HbA1c\t7.4\t%\t4.0-5.6'].join('\n');
+  assert.deepEqual(extractReport([page]).report.results.map((r) => r.id), ['urine_glucose']);
+  const { report, unreadable } = extractReport([page], { others: () => true });
+  assert.deepEqual(report.results.map((r) => [r.id, r.system, r.unit, r.flag]), [
+    ['other-lipoprotein-a', 'other', 'mg/dL', 'high'], ['other-ana-screen', 'other', null, 'normal'],
+    ['other-calprotectin', 'other', 'ug/g stool', 'high'], ['hba1c', 'pancreas', '%', 'high']]);
+  assert.deepEqual(unreadable.map((u) => u.text), ['Glucose\t99\tmg/dL\t70-100']);
+});

@@ -7,6 +7,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:medgemma": "vite build --mode medgemma",
     "build:private": "vite build --mode private",
     "preview": "vite preview",
     "server": "node server/index.js",

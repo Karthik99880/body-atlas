@@ -106,7 +106,9 @@ export function reviewReport({ name, sheets, report, unreadable, sources }) {
       result.date && result.date !== report.patient.reportDate ? el('small', { className: 'unsure' }, `Dated ${formatDate(result.date)}, not the report date.`) : '',
       clashBox ?? '',
       past,
-      unsure ? el('small', { className: 'unsure', id: `${id}-unsure` }, 'This line may have been misread, so look closely at each number, decimal point and unit.') : '');
+      unsure ? el('small', { className: 'unsure', id: `${id}-unsure` }, sheet.model
+        ? 'The two readers didn\'t fully agree on this line, so look closely at each number, decimal point and unit.'
+        : 'This line may have been misread, so look closely at each number, decimal point and unit.') : '');
     item.setAttribute('role', 'group');
     item.setAttribute('aria-labelledby', id);
     if (unsure) tick.setAttribute('aria-describedby', `${id}-unsure`);
@@ -122,14 +124,16 @@ export function reviewReport({ name, sheets, report, unreadable, sources }) {
 
   function addMissed({ text, sheet: number, line, page, panel }) {
     const sheet = sheets[number];
-    const input = el('input', { type: 'text', value: text.replace(/\s+/g, ' ').trim(), autocomplete: 'off' });
+    const others = Boolean(sheet.rows[line]?.model);
+    const input = el('input', { type: 'text', value: text.replace(/\t+/g, others ? ' | ' : ' ').replace(/\s+/g, ' ').trim(), autocomplete: 'off' });
     input.setAttribute('aria-label', 'Text of this line');
     const problem = el('small', { role: 'status' });
     const item = el('li', { className: 'check' }, strip(sheet, line), el('div', { className: 'check-fields' }, input,
       el('button', { type: 'button', onclick: () => {
-        const result = readLine(input.value, { panel, page });
+        const result = readLine(input.value, { panel, page, others });
         if (!result) {
-          problem.textContent = 'Still not clear. Use: test name, result, unit, range. Tests Body Atlas doesn\'t know can\'t be added.';
+          problem.textContent = others ? 'Still not clear. Use: test name | result | unit | range.'
+            : 'Still not clear. Use: test name, result, unit, range. Tests Body Atlas doesn\'t know can\'t be added.';
           return;
         }
         item.remove();
@@ -162,6 +166,7 @@ export function reviewReport({ name, sheets, report, unreadable, sources }) {
   const others = unreadable.filter((item) => !item.likely && !isWarning(item));
   const empty = sheets.flatMap((_, i) => (sources.some((s) => s.sheet === i) || likely.some((u) => u.sheet === i) ? [] : [i + 1]));
   const warnings = [
+    ...sheets.flatMap(({ notice }, i) => (notice ? [`Page ${i + 1}: ${notice}`] : [])),
     ...unreadable.filter(isWarning).map(({ page, reason }) => `Page ${page}: ${reason}.`),
     ...(empty.length ? [`No results were found on page ${empty.join(', ')}.`] : []),
     ...(likely.length ? [`${likely.length} ${likely.length === 1 ? 'line' : 'lines'} that may be results couldn't be read. See the end of this list.`] : []),

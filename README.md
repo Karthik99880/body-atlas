@@ -49,8 +49,20 @@ npm run build:private
 ```
 The first command saves nothing if any line wasn't used, so you can compare first. Add `--date=2026-11-02` if no date was found. The result is `BodyAtlas.html` in the `body-atlas-private` folder in your user folder. You can also put `portrait.jpg` or `portrait.png` there.
 
+## Optional: read pictures with MedGemma
+This separate version sends scans and photos, after asking, to a [MedGemma](https://deepmind.google/models/gemma/medgemma/) model that you run with [Ollama](https://ollama.com). It also keeps tests Body Atlas doesn't know, under **Other tests**.
+```
+npm run build:medgemma
+npm run server
+```
+Open `http://127.0.0.1:8787`. Set `OLLAMA_URL` (default `http://127.0.0.1:11435`), `MEDGEMMA_MODEL` (default `medgemma2:26b`) or `PORT` to change where things run.
+
+- The device's own reader runs first. Pages it finds too unclear are not sent, because MedGemma can make up believable results for them.
+- Every row is compared with the device's own reading. Differences are marked, and you still tick each result.
+- There is no login yet, so the server only accepts connections from the same computer. Add a login and HTTPS before you host it for others.
+
 ## Privacy
-- Reading, checking and viewing all happen on your device. The built page carries a rule that makes the browser block all network connections. Only clicking a source link opens a website.
+- In `BodyAtlas.html`, reading, checking and viewing all happen on your device. Only the optional MedGemma version can send pages, and it asks first. The built page carries a rule that makes the browser block all network connections. Only clicking a source link opens a website.
 - The file from **Save reports to a file** contains your results and isn't encrypted. Keep it somewhere private.
 - Private files go in `body-atlas-private`, outside the project, so they aren't committed by accident. Set the `BODY_ATLAS_PRIVATE` environment variable to use another folder, and avoid ones that sync to the cloud.
 - `BodyAtlas.html` built from your report contains your results. Share it only with people you trust.
@@ -78,6 +90,7 @@ npm test
 | `src/scene/` | 3D body, organ surfaces, camera and the 2D fallback |
 | `src/results.js` | Range markers, trends, ordering and wording |
 | `src/reader/` | Turns a PDF or picture into rows of text |
+| `server/` | Serves the MedGemma version and passes pages to the model |
 | `src/review.js` | The checking screen |
 | `src/reports.js` | Several reports: joining, history, changes, saving |
 | `src/summary.js` | The printed page for a doctor |
