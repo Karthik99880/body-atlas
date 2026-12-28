@@ -1,0 +1,53 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { after, before, test } from 'node:test';
+import { extractReport } from '../src/extract/index.js';
+import { createApp } from './index.js';
+
+const PNG = Buffer.from('89504e470d0a1a0a00', 'hex');
+const row = (name, value, unit, range, flag = '') => ({ section: 'Complete Blood Count', name, value, unit, range, flag });
+const good = { date: '2026-11-02', rows: [row('Haemoglobin', '9.8', 'g/dL', '12-15', 'L'), row('Platelet Count', '', '', '')] };
+
+let answer;
+let asked;
+const model = createServer(async (request, response) => {
+  asked = JSON.parse(Buffer.concat(await request.toArray()));
+  response.end(JSON.stringify(answer));
+});
+const app = createApp('http://127.0.0.1:18434');
+const post = (body, path = '/read') => fetch(`http://127.0.0.1:${app.address().port}${path}`, { method: 'POST', body });
+
+before(async () => {
+  model.listen(18434, '127.0.0.1');
+  app.listen(0, '127.0.0.1');
+  await Promise.all([once(model, 'listening'), once(app, 'listening')]);
+});
+after(() => [model, app].forEach((server) => { server.closeAllConnections(); server.close(); }));
+
+test('a page becomes lines the report parser accepts', async () => {
+  answer = { done_reason: 'stop', message: { content: JSON.stringify(good) } };
+  const { lines } = await (await post(PNG)).json();
+  const { report, unreadable } = extractReport([lines.join('\n')]);
+  assert.equal(asked.messages[0].images[0], PNG.toString('base64'));
+  assert.equal(report.patient.reportDate, '2026-11-02');
+  assert.deepEqual(report.results.map((r) => [r.id, r.valueText, r.unit, r.flag]), [['hb', '9.8', 'g/dL', 'low']]);
+  assert.equal(unreadable.length, 1);
+});
+
+test('cut-off and broken answers are refused', async () => {
+  for (const bad of [
+    { done_reason: 'length', message: { content: JSON.stringify(good) } },
+    { done_reason: 'stop', message: { content: '{"rows": [' } },
+    { done_reason: 'stop', message: { content: '{}' } },
+  ]) {
+    answer = bad;
+    assert.equal((await post(PNG)).status, 502);
+  }
+});
+
+test('only pictures sent to /read are accepted', async () => {
+  assert.equal((await post('hello')).status, 415);
+  assert.equal((await post(PNG, '/other')).status, 404);
+  assert.equal((await post(Buffer.alloc(16 * 1024 * 1024))).status, 413);
+});
