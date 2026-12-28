@@ -10,7 +10,7 @@ const STRIP_HEIGHT = 36;
 
 function strip(sheet, line) {
   const row = sheet?.rows[line];
-  if (!row) return '';
+  if (!row?.cells.length) return '';
   const { url, width } = sheet.picture;
   const pad = (row.bottom - row.top) * 0.4;
   const scale = STRIP_HEIGHT / (row.bottom - row.top + pad * 2);

@@ -3,6 +3,7 @@ import { getDocument, OPS } from 'pdfjs-dist/legacy/build/pdf.min.mjs';
 import { createWorker } from 'tesseract.js';
 import decoders from '#decoders';
 import { extractReport } from '../extract/index.js';
+import { evenLight } from './light.js';
 import { crossCheck, pdfWords, rowsOf, tidyUnit } from './rows.js';
 
 globalThis.pdfjsWorker = pdfWorker;
@@ -53,16 +54,21 @@ async function ocr(canvas, onProgress) {
       .map(({ text, confidence, bbox }) => ({ text: tidyUnit(text), confidence, left: bbox.x0 / scale, right: bbox.x1 / scale, top: bbox.y0 / scale, bottom: bbox.y1 / scale }));
     return { words, angle: data.rotateRadians ?? 0 };
   };
-  const first = await look(canvas, { rotateAuto: true }, 1, 0);
+  const { canvas: even, context: evenContext } = canvasOf(canvas.width, canvas.height);
+  const pixels = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height);
+  evenLight(pixels);
+  evenContext.putImageData(pixels, 0, 0);
+  const first = await look(even, { rotateAuto: true }, 1, 0);
+  const clarity = first.words.reduce((sum, word) => sum + word.confidence, 0) / (first.words.length || 1);
   const larger = canvasOf(canvas.width * SECOND_LOOK, canvas.height * SECOND_LOOK);
-  larger.context.drawImage(canvas, 0, 0, larger.canvas.width, larger.canvas.height);
+  larger.context.drawImage(even, 0, 0, larger.canvas.width, larger.canvas.height);
   const second = await look(larger.canvas, { rotateRadians: first.angle }, SECOND_LOOK, 0.5);
   const words = crossCheck(first.words, second.words);
   const { canvas: turned, context } = canvasOf(canvas.width, canvas.height);
   context.translate(canvas.width / 2, canvas.height / 2);
   context.rotate(first.angle);
   context.drawImage(canvas, -canvas.width / 2, -canvas.height / 2);
-  return { rows: rowsOf(words), picture: await pictureOf(turned), scanned: true };
+  return { rows: rowsOf(words), picture: await pictureOf(turned), scanned: true, clarity };
 }
 
 export async function closeOcr() {
