@@ -224,6 +224,7 @@ function showSystem(system) {
   const changes = system === 'changes';
   headlineFor(system);
   $('welcome').hidden = system !== 'all';
+  $('search').parentElement.hidden = system !== 'all';
   for (const id of ['controls', 'results', 'linked']) $(id).hidden = doctor || changes;
   $('doctor').hidden = !doctor;
   $('changes').hidden = !changes;
