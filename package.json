@@ -12,7 +12,7 @@
     "preview": "vite preview",
     "server": "node server/index.js",
     "extract": "node scripts/extract.js",
-    "test": "node --test \"src/**/*.test.js\" \"server/**/*.test.js\""
+    "test": "node --test \"src/**/*.test.js\" \"server/**/*.test.js\" \"scripts/**/*.test.js\""
   },
   "dependencies": {
     "gsap": "^3.15.1",
