@@ -2,7 +2,7 @@ import '@fontsource-variable/lexend';
 import firstReport from '#report';
 import portrait from '#portrait';
 import explanations from './content/explanations.json';
-import { headingIn, labelIn, translated } from './content/languages.js';
+import { doctorIn, headingIn, labelIn, questionIn, translated } from './content/languages.js';
 import narration from './content/narration.json';
 import { SYSTEMS, validateReport } from './data/schema.js';
 import {
@@ -158,11 +158,18 @@ function renderDoctor() {
   const outside = priorities(report.results);
   const unclassified = report.results.filter((r) => r.flag === 'unclassified');
   $('report-summary').textContent = '';
+  const language = $('language').value;
+  const words = doctorIn(language);
+  const lang = words ? language : 'en';
+  const question = (english, own) => el('li', {}, el('p', { lang }, own ?? english), own ? el('p', { lang: 'en', className: 'english' }, english) : '');
   $('doctor-list').replaceChildren(
-    el('p', {}, 'Ordered by distance from the lab range. That is not the same as medical importance, so ask your doctor what matters most.'),
-    el('ol', {}, ...[...outside, ...unclassified].map((r) => el('li', {}, questionFor(r)))),
-    el('h3', {}, 'General questions'),
-    el('ul', {}, ...GENERAL_QUESTIONS.map((text) => el('li', {}, text))));
+    words ? el('p', { lang, className: 'unsure' }, labelIn(language)) : '',
+    el('p', { lang }, words?.order ?? 'Ordered by distance from the lab range. That is not the same as medical importance, so ask your doctor what matters most.'),
+    el('ol', {}, ...[...outside, ...unclassified].map((r) => question(questionFor(r), questionIn(language, r)))),
+    el('h3', { lang }, words?.heading ?? 'General questions'),
+    el('ul', {}, ...GENERAL_QUESTIONS.map((text, i) => question(text, words?.general[i]))));
+  $('notes-label').lang = lang;
+  $('notes-label').textContent = words?.notes ?? 'Your own questions or notes, one per line';
 }
 
 const CHANGE_GROUPS = [
@@ -225,7 +232,9 @@ function showSystem(system) {
   headlineFor(system);
   $('welcome').hidden = system !== 'all';
   $('search').parentElement.hidden = system !== 'all';
-  for (const id of ['controls', 'results', 'linked']) $(id).hidden = doctor || changes;
+  $('filter').parentElement.hidden = doctor;
+  $('controls').hidden = changes;
+  for (const id of ['results', 'linked']) $(id).hidden = doctor || changes;
   $('doctor').hidden = !doctor;
   $('changes').hidden = !changes;
   if (doctor) renderDoctor();
@@ -379,6 +388,7 @@ function saveReports() {
 }
 
 function changeLanguage() {
+  if (current === 'doctor') return renderDoctor();
   const open = [...document.querySelectorAll('#report .result details[open]')].map((details) => details.dataset.id);
   renderResults();
   for (const details of document.querySelectorAll('#report .result details')) details.open = open.includes(details.dataset.id);

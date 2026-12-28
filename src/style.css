@@ -137,7 +137,7 @@ input[type='range'] { width: 100%; accent-color: var(--good); }
 input[type='checkbox'] { accent-color: var(--good); }
 
 .explain .unsure { margin-top: 14px; }
-.explain .english { color: var(--muted); font-size: 0.8125rem; }
+#report .english { color: var(--muted); font-size: 0.8125rem; }
 #controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 14px 0 10px; }
 #controls label, #review label { color: var(--muted); font-size: 0.8125rem; }
 #controls input, #controls select, #notes, #review input:not([type='checkbox']), #review select {
@@ -196,6 +196,7 @@ details[open] .name::before { content: '−'; }
 #doctor { margin-top: 18px; }
 #doctor h3 { margin-top: 24px; }
 #doctor li { margin: 10px 0; }
+#doctor li p { margin: 0 0 2px; }
 #doctor ol, #doctor ul { padding-left: 22px; }
 #notes { resize: vertical; margin: 6px 0 14px; }
 

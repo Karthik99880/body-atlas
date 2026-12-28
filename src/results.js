@@ -3,8 +3,8 @@ export const isOutside = (r) => ['low', 'high', 'abnormal'].includes(r.flag);
 export const printed = (r) =>
   [r.op, r.valueText ?? r.value, r.unit].filter((part) => part != null).join(' ');
 
-export const formatDate = (iso) =>
-  new Date(`${iso}T00:00:00Z`).toLocaleDateString('en-GB', {
+export const formatDate = (iso, locale = 'en-GB') =>
+  new Date(`${iso}T00:00:00Z`).toLocaleDateString(locale, {
     day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC',
   });
 
