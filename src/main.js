@@ -381,6 +381,10 @@ function changeLanguage() {
   const open = [...document.querySelectorAll('#report .result details[open]')].map((details) => details.dataset.id);
   renderResults();
   for (const details of document.querySelectorAll('#report .result details')) details.open = open.includes(details.dataset.id);
+  const first = document.querySelector('#report .result details[open]') ?? document.querySelector('#results details');
+  if (!first) return;
+  first.addEventListener('toggle', () => first.querySelector('.explain [lang]')?.scrollIntoView({ block: 'center' }), { once: true });
+  first.open = true;
 }
 
 function listen() {
