@@ -2,13 +2,14 @@ import { formatDate, printed, trend } from './results.js';
 
 export const MAX_QUESTION = 300;
 
-const HARM = /\b(kill(ing)? (myself|me)|suicid\w*|self[- ]?harm\w*|(hurt|harm|cut)(ting|ing)? myself|end (my|it) (life|all)|(want|going) to die|don'?t want to live)\b/i;
+const HARM = /\b(kill(ing)? (myself|me)|suicid\w*|self[- ]?harm\w*|(hurt|harm|cut)(ting|ing)? myself|end (my life|it all|everything)|(want|going) to die|don'?t want to live)\b/i;
 
 const EMERGENCY = new RegExp([
   String.raw`\b(chest|heart|left arm|jaw)\b.{0,25}\b(pain\w*|tight\w*|pressure|hurt\w*|heavy|heaviness|crushing)`,
   String.raw`\b(pain\w*|tight\w*|pressure|heaviness|crushing)\b.{0,20}\bchest\b`,
   String.raw`\b(trouble|difficult\w*|hard|struggl\w*|short\w*|can'?t|cannot|unable|not able)\b.{0,20}\b(breath\w*|swallow\w*)`,
   String.raw`\b(breathless\w*|chok(e|ing)|gasping|unconscious|unresponsive|collaps\w*|faint(ed|ing)?|pass(ed|ing) out|black(ed|ing) out|seizures?|convuls\w*|having (a )?(fits?|stroke|heart attack)|overdos\w*|poison\w*)\b`,
+  String.raw`\b(pass(es)? out|black out|(lips?|face|fingers?|skin) (is |are |has |have )?(turn\w*|gone|going) blue|(not|won'?t|isn'?t|can'?t) (be )?(wak\w*|woken|respond\w*)|half (of )?(my|the|his|her) body|(stopped|can'?t|cannot|not) mov(e|ing)|(drank|swallowed|took|taken) .{0,20}(whole|entire|all|too many|too much|bottle|bleach|acid)(?!.{0,20}\btests?\b))\b`,
   String.raw`\b(vomit\w*|cough\w*|throw\w*|pass\w*)\b.{0,15}\bblood\b`,
   String.raw`\b(bleeding (a lot|heavily|badly)|heavy bleeding|(won'?t|not) stop\w* bleeding|bleeding.{0,15}(won'?t|not) stop\w*|black (stools?|poop|potty))\b`,
   String.raw`\b(face|mouth|arm|leg|side)\b.{0,20}\b(droop\w*|numb\w*|weak\w*|paraly\w*|can'?t move)`,
@@ -17,10 +18,11 @@ const EMERGENCY = new RegExp([
 ].join('|'), 'i');
 
 const MEDICINE = new RegExp([
-  String.raw`\b(medicines?|medications?|meds?|drugs?|tablets?|pills?|capsules?|dos(e|es|age|ing)|prescri\w*|injections?|antibiotics?|steroids?|supplements?|dawaa?i?|goli)\b`,
+  String.raw`\b(medicines?|medications?|meds?|drugs?|tablets?|pills?|capsules?|dos(e|es|age|ing)|prescri\w*|injections?|antibiotics?|steroids?|supplements?|treat(ed|ing|ments?)?|cures?|remed(y|ies)|ayurved\w*|homeopath\w*|ashwagandha|dawaa?i?|goli)\b`,
   String.raw`\b(metformin|statins?|thyrox\w*|levothyrox\w*|eltroxin|thyronorm|paracetamol|crocin|dolo|aspirin|ecosprin|warfarin|clopidogrel|ibuprofen|diclofenac|glimepiride|telma|shelcal|allopurinol|febuxostat|\w{3,}(statin|sartan|gliptin|gliflozin|prazole|olol|dipine|mycin|cillin))\b`,
   String.raw`\b(take|taking|start|stop|skip|increase|reduce|change|use|need)\b.{0,20}\b(insulin|iron|calcium|vitamins?|b ?12|d3|folic|thyroid|hormones?|biotin)\b(?!.{0,12}\b(tests?|results?|levels?)\b)`,
   String.raw`\b(should|can|may|do) i (still |also )?(take|start|stop|skip|quit) (it|them|this|my|the)\b`,
+  String.raw`\b(double|doubling|halve|half|miss(ed)?|inject\w*)\b.{0,20}\b(insulin|one|it|them)\b`,
   String.raw`\b\d+ ?(mg|mcg|iu|units?)\b(?! ?/)`,
 ].join('|'), 'i');
 

@@ -140,7 +140,7 @@ input[type='checkbox'] { accent-color: var(--good); }
 #report .english { color: var(--muted); font-size: 0.8125rem; }
 #controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 14px 0 10px; }
 #controls label, #review label { color: var(--muted); font-size: 0.8125rem; }
-#controls input, #controls select, #notes, #review input:not([type='checkbox']), #review select {
+#controls input, #controls select, #notes, #ask textarea, #review input:not([type='checkbox']), #review select {
   display: block;
   width: 100%;
   font: inherit;
@@ -196,7 +196,6 @@ details[open] .name::before { content: '−'; }
 #doctor { margin-top: 18px; }
 #doctor h3 { margin-top: 24px; }
 #ask h3:first-child { margin-top: 0; }
-#ask textarea { display: block; width: 100%; margin: 6px 0 10px; }
 #ask-examples { display: grid; gap: 6px; margin-top: 12px; }
 #ask-examples button { text-align: left; white-space: normal; }
 #ask-answer:not(:empty) { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
@@ -207,7 +206,7 @@ details[open] .name::before { content: '−'; }
 #doctor li { margin: 10px 0; }
 #doctor li p { margin: 0 0 2px; }
 #doctor ol, #doctor ul { padding-left: 22px; }
-#notes { resize: vertical; margin: 6px 0 14px; }
+#notes, #ask textarea { resize: vertical; margin: 6px 0 14px; }
 
 #changes h3 { margin: 24px 0 6px; }
 #changes ul { list-style: none; padding: 0; }
