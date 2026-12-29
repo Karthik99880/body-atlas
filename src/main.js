@@ -8,6 +8,7 @@ import { SYSTEMS, validateReport } from './data/schema.js';
 import {
   formatDate, isOutside, printed, priorities, questionFor, rangeMarker, search, storyOf, trend,
 } from './results.js';
+import { createAskBox } from './ask-box.js';
 import { $, el, svg, titleOf } from './dom.js';
 import { createStage } from './stage.js';
 import { extractReport } from './extract/index.js';
@@ -36,6 +37,7 @@ let example = import.meta.env.MODE !== 'private';
 let unsaved = false;
 let current = 'all';
 let stage = null;
+let askBox = null;
 
 const resultsFor = (system) =>
   system === 'all' ? report.results : report.results.filter((r) => r.system === system);
@@ -293,6 +295,7 @@ function showReport(index) {
   buildCaseFile();
   buildTimeline(index);
   buildWelcome();
+  askBox?.reset();
   $('save').hidden = example;
   showSystem(current === 'changes' && reports.length < 2 ? 'all' : current);
 }
@@ -438,6 +441,14 @@ if (errors.length) {
   $('results').replaceChildren(...errors.map((e) => el('li', {}, e)));
 } else {
   listen();
+  if (import.meta.env.MODE === 'medgemma') askBox = createAskBox({
+    reportNow: () => report,
+    confirm: say,
+    addNote: (question) => {
+      $('notes').value = [$('notes').value.trimEnd(), question].filter(Boolean).join('\n');
+      $('notes').oninput();
+    },
+  });
   showReport(0);
   stage = createStage({
     onSelect: showSystem, storyFor,

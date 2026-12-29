@@ -97,6 +97,15 @@
       </div>
       <div id="changes" hidden></div>
       <div id="doctor" hidden>
+        <form id="ask" hidden>
+          <h3>Ask about my report</h3>
+          <label for="ask-question">Your question, in English</label>
+          <textarea id="ask-question" rows="2" maxlength="300"></textarea>
+          <button id="ask-send" class="main" type="submit">Ask</button>
+          <div id="ask-examples" role="group" aria-label="Example questions"></div>
+          <div id="ask-answer" role="status"></div>
+          <h3>Questions for your doctor</h3>
+        </form>
         <div id="doctor-list"></div>
         <label id="notes-label" for="notes">Your own questions or notes, one per line</label>
         <textarea id="notes" rows="4"></textarea>

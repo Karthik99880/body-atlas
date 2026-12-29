@@ -195,6 +195,15 @@ details[open] .name::before { content: '−'; }
 
 #doctor { margin-top: 18px; }
 #doctor h3 { margin-top: 24px; }
+#ask h3:first-child { margin-top: 0; }
+#ask textarea { display: block; width: 100%; margin: 6px 0 10px; }
+#ask-examples { display: grid; gap: 6px; margin-top: 12px; }
+#ask-examples button { text-align: left; white-space: normal; }
+#ask-answer:not(:empty) { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
+#ask-answer h4 { margin: 0 0 8px; overflow-wrap: anywhere; }
+#ask-answer small { display: block; margin: 8px 0; }
+#ask-answer.urgent { border: 2px solid var(--warn); }
+#ask-answer.urgent p { font-weight: 600; }
 #doctor li { margin: 10px 0; }
 #doctor li p { margin: 0 0 2px; }
 #doctor ol, #doctor ul { padding-left: 22px; }
