@@ -196,7 +196,6 @@ details[open] .name::before { content: '−'; }
 #doctor { margin-top: 18px; }
 #doctor h3 { margin-top: 24px; }
 #doctor li { margin: 10px 0; }
-#doctor li p { margin: 0 0 2px; }
 #doctor ol, #doctor ul { padding-left: 22px; }
 #notes, #ask-question { resize: vertical; margin: 6px 0 14px; }
 

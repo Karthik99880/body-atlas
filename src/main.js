@@ -55,8 +55,12 @@ function headline(first, second, tone = '') {
 }
 
 function headlineFor(system) {
+  $('report-title').lang = 'en';
   if (system === 'doctor') {
     const asking = report.results.filter((r) => r.flag !== 'normal').length;
+    const words = doctorIn($('language').value);
+    $('report-title').lang = words ? $('language').value : 'en';
+    if (words) return headline(words.title, words.count(asking));
     return headline(titleOf(system), `${asking} ${asking === 1 ? 'result' : 'results'} to ask about`);
   }
   if (system === 'ask') return headline(titleOf(system), 'AI answers, in English');
@@ -164,13 +168,15 @@ function renderDoctor() {
   const language = $('language').value;
   const words = doctorIn(language);
   const lang = words ? language : 'en';
-  const question = (english, own) => el('li', {}, el('p', { lang }, own ?? english), own ? el('p', { lang: 'en', className: 'english' }, english) : '');
+  const question = (english, own) => el('li', { lang }, own ?? english);
   $('doctor-list').replaceChildren(
     words ? el('p', { lang, className: 'unsure' }, labelIn(language)) : '',
     el('p', { lang }, words?.order ?? 'Ordered by distance from the lab range. That is not the same as medical importance, so ask your doctor what matters most.'),
     el('ol', {}, ...[...outside, ...unclassified].map((r) => question(questionFor(r), questionIn(language, r)))),
     el('h3', { lang }, words?.heading ?? 'General questions'),
     el('ul', {}, ...GENERAL_QUESTIONS.map((text, i) => question(text, words?.general[i]))));
+  $('print').lang = lang;
+  $('print').textContent = words?.print ?? 'Print or save as PDF';
   $('notes-label').lang = lang;
   $('notes-label').textContent = words?.notes ?? 'Your own questions or notes, one per line';
 }
@@ -399,7 +405,10 @@ function saveReports() {
 }
 
 function changeLanguage() {
-  if (current === 'doctor') return renderDoctor();
+  if (current === 'doctor') {
+    headlineFor(current);
+    return renderDoctor();
+  }
   const open = [...document.querySelectorAll('#report .result details[open]')].map((details) => details.dataset.id);
   renderResults();
   for (const details of document.querySelectorAll('#report .result details')) details.open = open.includes(details.dataset.id);
