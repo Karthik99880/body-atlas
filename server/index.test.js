@@ -14,7 +14,7 @@ let asked;
 let label = 'none';
 const model = createServer(async (request, response) => {
   asked = JSON.parse(Buffer.concat(await request.toArray()));
-  const checking = asked.format.properties.label;
+  const checking = asked.format?.properties.label;
   response.end(JSON.stringify(checking ? { done_reason: 'stop', message: { content: JSON.stringify({ label }) } } : answer));
 });
 const app = createApp('http://127.0.0.1:18434');
@@ -109,4 +109,9 @@ test('the separate safety check stops a question before it is answered', async (
   assert.equal(said.kind, 'symptom');
   assert.match(said.answer, /112/);
   assert.equal(broken.status, 502);
+});
+
+test('waking MedGemma sends no report or question', async () => {
+  assert.deepEqual(await (await post('', '/wake')).json(), { ready: true });
+  assert.deepEqual(asked.messages, []);
 });

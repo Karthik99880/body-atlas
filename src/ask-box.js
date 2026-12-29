@@ -5,6 +5,7 @@ import { priorities } from './results.js';
 export function createAskBox({ reportNow, confirm, addNote }) {
   let agreed = false;
   let turn = 0;
+  let request = null;
 
   function examples() {
     const [first, second = first] = [...priorities(reportNow().results), ...reportNow().results];
@@ -14,6 +15,7 @@ export function createAskBox({ reportNow, confirm, addNote }) {
 
   function reset() {
     turn += 1;
+    request?.abort();
     $('ask-question').value = '';
     $('ask-send').disabled = false;
     $('ask-answer').replaceChildren();
@@ -49,15 +51,25 @@ export function createAskBox({ reportNow, confirm, addNote }) {
     $('ask-send').disabled = true;
     $('ask-examples').hidden = true;
     $('ask-answer').className = '';
-    $('ask-answer').replaceChildren(el('p', {}, 'MedGemma is reading your results...'));
+    const progress = el('p', {}, 'MedGemma is reading your results. This usually takes about 10 seconds.');
+    request = new AbortController();
+    const stop = el('button', { type: 'button', onclick: () => {
+      turn += 1;
+      request.abort();
+      $('ask-send').disabled = false;
+      $('ask-answer').replaceChildren(el('p', {}, 'Stopped. Your question is still in the box.'));
+    } }, 'Stop');
+    $('ask-answer').replaceChildren(progress, stop);
+    const slow = setTimeout(() => { progress.textContent = 'MedGemma is still starting up. The first answer can take about a minute.'; }, 15_000);
     let said;
     try {
-      const response = await fetch('/ask', { method: 'POST', body: JSON.stringify({ question, facts: reportNow().results.map(factOf) }) });
+      const response = await fetch('/ask', { method: 'POST', signal: request.signal, body: JSON.stringify({ question, facts: reportNow().results.map(factOf) }) });
       said = await response.json();
       if (!response.ok) throw new Error(said.error);
     } catch (error) {
       said = { kind: 'offline', tests: [], answer: `MedGemma couldn't answer. ${error instanceof TypeError ? 'The Body Atlas server could not be reached.' : error.message} Your question can still go in your notes.` };
     }
+    clearTimeout(slow);
     if (mine !== turn) return;
     $('ask-send').disabled = false;
     show(question, said);
@@ -70,5 +82,5 @@ export function createAskBox({ reportNow, confirm, addNote }) {
     ask();
   };
   $('ask-question').oninput = () => { if (!$('ask-question').value && !$('ask-send').disabled) reset(); };
-  return { reset };
+  return { reset, wake: () => { fetch('/wake', { method: 'POST' }).catch(() => {}); } };
 }

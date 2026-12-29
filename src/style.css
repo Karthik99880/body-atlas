@@ -201,6 +201,7 @@ details[open] .name::before { content: '−'; }
 #notes, #ask-question { resize: vertical; margin: 6px 0 14px; }
 
 #ask { margin-top: 24px; }
+#ask-example { margin-bottom: 18px; color: var(--muted); font-size: 0.875rem; }
 #ask-form { display: grid; }
 #ask-form label { color: var(--muted); font-size: 0.8125rem; }
 #ask-question { field-sizing: content; min-height: 76px; margin: 4px 0 10px; }

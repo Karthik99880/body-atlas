@@ -244,7 +244,11 @@ function showSystem(system) {
   $('changes').hidden = !changes;
   if (doctor) renderDoctor();
   else if (changes) renderChanges();
-  else if (asking) $('report-summary').textContent = '';
+  else if (asking) {
+    $('report-summary').textContent = '';
+    $('ask-example').hidden = !example;
+    askBox.wake();
+  }
   else renderResults();
   $('report').scrollTop = 0;
   $('story').hidden = !SYSTEMS.includes(system);

@@ -7,6 +7,8 @@ const PAGE = new URL('../dist/BodyAtlasMedGemma.html', import.meta.url);
 const MAX_BYTES = 15 * 1024 * 1024;
 const MAX_ASK_BYTES = 60 * 1024;
 const WAIT = 180_000;
+const ASK_WAIT = 90_000;
+const KEEP = '30m';
 
 const PROMPT = `Copy the lab results table in this picture into JSON.
 Add one row for each printed test, from top to bottom.
@@ -85,17 +87,17 @@ export function linesOf({ date, previousDate, rows }) {
   return lines;
 }
 
-async function askModel(messages, format, url, options = {}) {
+async function askModel(messages, format, url, options = {}, signal = AbortSignal.timeout(WAIT)) {
   const response = await fetch(`${url}/api/chat`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ model: MEDGEMMA_MODEL, messages, format, stream: false, think: false, options: { temperature: 0, num_ctx: 8192, ...options } }),
-    signal: AbortSignal.timeout(WAIT),
+    body: JSON.stringify({ model: MEDGEMMA_MODEL, messages, format, stream: false, think: false, keep_alive: KEEP, options: { temperature: 0, num_ctx: 8192, ...options } }),
+    signal,
   }).catch((error) => {
     throw error.name === 'TimeoutError' ? new Refusal(504, 'MedGemma took too long.') : new Refusal(502, 'MedGemma could not be reached.');
   });
   if (!response.ok) throw new Refusal(502, `MedGemma answered with error ${response.status}.`);
-  const answer = await response.json();
+  const answer = await response.json().catch(() => { throw new Refusal(502, 'The connection to MedGemma was lost.'); });
   if (answer.done_reason === 'length') throw new Refusal(502, 'The answer was too long for MedGemma to finish.');
   return answer.message?.content;
 }
@@ -109,8 +111,15 @@ export async function readPage(image, url = OLLAMA_URL) {
   }
 }
 
-export async function checkQuestion(question, url = OLLAMA_URL) {
-  const content = await askModel([{ role: 'system', content: CHECK_PROMPT }, { role: 'user', content: `Message: ${question}` }], CHECK_FORMAT, url, { num_predict: 30 });
+export const wake = (url = OLLAMA_URL) => fetch(`${url}/api/chat`, {
+  method: 'POST',
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify({ model: MEDGEMMA_MODEL, messages: [], keep_alive: KEEP, options: { num_ctx: 8192 } }),
+  signal: AbortSignal.timeout(ASK_WAIT),
+}).then((response) => response.ok, () => false);
+
+export async function checkQuestion(question, url = OLLAMA_URL, signal = undefined) {
+  const content = await askModel([{ role: 'system', content: CHECK_PROMPT }, { role: 'user', content: `Message: ${question}` }], CHECK_FORMAT, url, { num_predict: 30 }, signal);
   const label = CHECKS.find((name) => content?.includes(`"${name}"`));
   if (!label) throw new Refusal(502, 'MedGemma sent an answer that could not be used.');
   return label;
@@ -119,13 +128,14 @@ export async function checkQuestion(question, url = OLLAMA_URL) {
 export async function answerFor({ question, facts }, url = OLLAMA_URL) {
   const fixed = fixedReply(question);
   if (fixed) return fixed;
-  const label = await checkQuestion(question, url);
+  const signal = AbortSignal.timeout(ASK_WAIT);
+  const label = await checkQuestion(question, url, signal);
   if (label !== 'none') return reply(label);
   const results = facts.map((fact) => `- ${fact.name}: ${fact.text}`).join('\n');
   const content = await askModel([
     { role: 'system', content: ASK_PROMPT },
     { role: 'user', content: `Lab results:\n${results}\n\nQuestion: ${question}` },
-  ], ASK_FORMAT, url, { num_predict: 500 });
+  ], ASK_FORMAT, url, { num_predict: 500 }, signal);
   let said;
   try {
     said = JSON.parse(content);
@@ -182,6 +192,7 @@ export const createApp = (url) => createServer(async (request, response) => {
       const page = await readFile(PAGE).catch(() => { throw new Refusal(404, 'Run npm run build:medgemma first.'); });
       return response.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'X-Frame-Options': 'SAMEORIGIN' }).end(page);
     }
+    if (request.method === 'POST' && request.url === '/wake') return send(200, { ready: await wake(url) });
     if (request.method === 'POST' && request.url === '/ask') return send(200, await answerFor(await questionFrom(request), url));
     if (request.method !== 'POST' || request.url !== '/read') throw new Refusal(404, 'Not found.');
     send(200, { lines: await readPage(await imageFrom(request), url) });
