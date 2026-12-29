@@ -59,6 +59,7 @@ function headlineFor(system) {
     const asking = report.results.filter((r) => r.flag !== 'normal').length;
     return headline(titleOf(system), `${asking} ${asking === 1 ? 'result' : 'results'} to ask about`);
   }
+  if (system === 'ask') return headline(titleOf(system), 'AI answers, in English');
   if (system === 'changes') return headline(titleOf(system), 'between your reports');
   const results = resultsFor(system);
   const outside = results.filter(isOutside).length;
@@ -231,16 +232,19 @@ function showSystem(system) {
   current = system;
   const doctor = system === 'doctor';
   const changes = system === 'changes';
+  const asking = system === 'ask';
   headlineFor(system);
   $('welcome').hidden = system !== 'all';
   $('search').parentElement.hidden = system !== 'all';
   $('filter').parentElement.hidden = doctor;
-  $('controls').hidden = changes;
-  for (const id of ['results', 'linked']) $(id).hidden = doctor || changes;
+  $('controls').hidden = changes || asking;
+  for (const id of ['results', 'linked']) $(id).hidden = doctor || changes || asking;
+  $('ask').hidden = !asking;
   $('doctor').hidden = !doctor;
   $('changes').hidden = !changes;
   if (doctor) renderDoctor();
   else if (changes) renderChanges();
+  else if (asking) $('report-summary').textContent = '';
   else renderResults();
   $('report').scrollTop = 0;
   $('story').hidden = !SYSTEMS.includes(system);
@@ -253,15 +257,15 @@ function showSystem(system) {
 
 function buildMenu() {
   $('systems').replaceChildren();
-  for (const system of ['all', ...SYSTEMS, ...(reports.length > 1 ? ['changes'] : []), 'doctor']) {
+  for (const system of ['all', ...(askBox ? ['ask'] : []), ...SYSTEMS, ...(reports.length > 1 ? ['changes'] : []), 'doctor']) {
     const results = resultsFor(system);
     if (system === 'other' && !results.length) continue;
     const outside = results.filter(isOutside).length;
-    const note = ['doctor', 'changes'].includes(system) ? '' : outside ? `${outside} outside` : `${results.length} ${results.length === 1 ? 'test' : 'tests'}`;
+    const note = ['ask', 'doctor', 'changes'].includes(system) ? '' : outside ? `${outside} outside` : `${results.length} ${results.length === 1 ? 'test' : 'tests'}`;
     const button = el('button', { type: 'button', onclick: () => showSystem(system) },
       el('span', {}, titleOf(system)), el('small', {}, note));
     button.dataset.system = system;
-    button.className = outside && system !== 'doctor' ? 'outside' : '';
+    button.className = outside && !['ask', 'doctor'].includes(system) ? 'outside' : '';
     $('systems').append(button);
   }
 }

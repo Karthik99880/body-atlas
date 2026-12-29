@@ -57,7 +57,7 @@ npm run server
 ```
 Open `http://127.0.0.1:8787`. Set `OLLAMA_URL` (default `http://127.0.0.1:11435`), `MEDGEMMA_MODEL` (default `medgemma2:26b`) or `PORT` to change where things run.
 
-**Ask about my report** (in **For your doctor**) answers questions in English from the open report, after asking permission:
+**Ask about my report**, a section in the menu, answers questions in English from the open report, after asking permission:
 
 - Emergency, self-harm and medicine questions get a fixed reply. A word list catches most of them on the page, and a separate MedGemma check runs before anything is answered.
 - Values, ranges and high or low always come from the report. Answers with a number that isn't in those results are hidden, and sentences that disagree with the report are removed.

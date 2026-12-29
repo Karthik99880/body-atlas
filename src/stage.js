@@ -94,7 +94,7 @@ export function createStage({ onSelect, storyFor, tests, outside }) {
   function showTags() {
     const lines = svg('svg', { 'aria-hidden': 'true' });
     const overview = !SYSTEMS.includes(current);
-    const items = !overview || current === 'doctor' || rail.matches ? [] : PLACED.filter(tests);
+    const items = !overview || ['ask', 'doctor'].includes(current) || rail.matches ? [] : PLACED.filter(tests);
     if (body) items.sort((a, b) => body.anchor(a).y - body.anchor(b).y);
     tags = overview ? items.map((system, i) => {
       const tone = outside(system) ? 'outside' : '';
@@ -105,7 +105,7 @@ export function createStage({ onSelect, storyFor, tests, outside }) {
       return { button, line, dot, spot: system, side: i % 2 };
     }) : partTags(lines);
     $('tags').replaceChildren(lines, ...tags.map((tag) => tag.button));
-    if (overview && current !== 'doctor' && rail.matches) {
+    if (overview && !['ask', 'doctor'].includes(current) && rail.matches) {
       for (const button of $('systems').children) {
         const { system } = button.dataset;
         if (!PLACED.includes(system) || !tests(system)) continue;

@@ -81,7 +81,7 @@ nav button { flex: none; display: flex; align-items: baseline; justify-content: 
 nav button:hover { background: var(--panel); border-color: transparent; }
 nav button[aria-pressed='true'], nav button[aria-pressed='true'] small { background: var(--navy); color: #fff; }
 nav .outside small { color: var(--warn); font-weight: 600; }
-nav [data-system='all'], nav [data-system='bones'], nav [data-system='whole-body'] { margin-bottom: 14px; }
+nav [data-system='all']:not(:has(+ [data-system='ask'])), nav [data-system='ask'], nav [data-system='bones'], nav [data-system='whole-body'] { margin-bottom: 14px; }
 
 #tags { position: absolute; inset: 0; pointer-events: none; }
 #tags svg { position: absolute; width: 100%; height: 100%; }
@@ -140,7 +140,7 @@ input[type='checkbox'] { accent-color: var(--good); }
 #report .english { color: var(--muted); font-size: 0.8125rem; }
 #controls { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; margin: 14px 0 10px; }
 #controls label, #review label { color: var(--muted); font-size: 0.8125rem; }
-#controls input, #controls select, #notes, #ask textarea, #review input:not([type='checkbox']), #review select {
+#controls input, #controls select, #notes, #ask-question, #review input:not([type='checkbox']), #review select {
   display: block;
   width: 100%;
   font: inherit;
@@ -195,18 +195,33 @@ details[open] .name::before { content: '−'; }
 
 #doctor { margin-top: 18px; }
 #doctor h3 { margin-top: 24px; }
-#ask h3:first-child { margin-top: 0; }
-#ask-examples { display: grid; gap: 6px; margin-top: 12px; }
-#ask-examples button { text-align: left; white-space: normal; }
-#ask-answer:not(:empty) { margin-top: 14px; padding: 14px; border: 1px solid var(--line); border-radius: 12px; }
-#ask-answer h4 { margin: 0 0 8px; overflow-wrap: anywhere; }
-#ask-answer small { display: block; margin: 8px 0; }
-#ask-answer.urgent { border: 2px solid var(--warn); }
-#ask-answer.urgent p { font-weight: 600; }
 #doctor li { margin: 10px 0; }
 #doctor li p { margin: 0 0 2px; }
 #doctor ol, #doctor ul { padding-left: 22px; }
-#notes, #ask textarea { resize: vertical; margin: 6px 0 14px; }
+#notes, #ask-question { resize: vertical; margin: 6px 0 14px; }
+
+#ask { margin-top: 24px; }
+#ask-form { display: grid; }
+#ask-form label { color: var(--muted); font-size: 0.8125rem; }
+#ask-question { field-sizing: content; min-height: 76px; margin: 4px 0 10px; }
+#ask-send { justify-self: end; min-width: 96px; min-height: 44px; }
+#ask-examples { margin-top: 28px; }
+#ask-examples button { display: block; width: 100%; min-height: 44px; padding: 11px 0; border: 0; border-top: 1px solid var(--line); border-radius: 0; background: none; font-weight: 350; text-align: left; }
+#ask-examples button:hover { color: var(--good); }
+#ask-answer { margin-top: 28px; }
+#ask-answer:empty { display: none; }
+#ask-answer ul { list-style: none; margin: 16px 0; padding: 0; }
+#ask-answer li { padding: 10px 0; border-top: 1px solid var(--line); }
+#ask-answer li > * { display: block; }
+#ask-answer li span { color: var(--muted); font-size: 0.875rem; }
+#ask-answer ul:empty { display: none; }
+#ask-answer details { margin: 12px 0; }
+#ask-answer summary { padding: 10px 0; color: var(--good); cursor: pointer; }
+#ask-answer details ul { margin: 0; }
+#ask-answer small { display: block; margin: 12px 0; }
+#ask-answer button { min-height: 44px; }
+#ask-answer.urgent { padding: 18px 20px; border-radius: 16px; background: #fff6e6; }
+#ask-answer.urgent p { font-weight: 500; color: var(--navy); }
 
 #changes h3 { margin: 24px 0 6px; }
 #changes ul { list-style: none; padding: 0; }
@@ -284,6 +299,11 @@ dt { color: var(--muted); }
   #review-actions button { min-height: 44px; }
   #review-save { flex: 1; }
   #review-state { flex-basis: 100%; }
+}
+
+@media (min-width: 861px) and (max-height: 780px) {
+  nav button { padding-block: 3px; }
+  nav button[data-system] { margin-bottom: 0; }
 }
 
 @media (max-width: 560px) {

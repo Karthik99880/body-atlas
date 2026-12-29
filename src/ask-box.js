@@ -17,20 +17,23 @@ export function createAskBox({ reportNow, confirm, addNote }) {
     $('ask-question').value = '';
     $('ask-send').disabled = false;
     $('ask-answer').replaceChildren();
+    $('ask-examples').hidden = false;
     $('ask-examples').replaceChildren(...examples().map((text) =>
       el('button', { type: 'button', onclick: () => { $('ask-question').value = text; ask(); } }, text)));
   }
 
   function show(question, { kind, answer, tests }) {
+    const urgent = ['harm', 'emergency', 'symptom'].includes(kind);
     const facts = tests.flatMap((name) => reportNow().results.filter((r) => r.name === name)).map(factOf);
-    const add = el('button', { type: 'button', onclick: () => { addNote(question); add.disabled = true; add.textContent = 'Added to your notes'; } }, 'Add this question to my notes');
-    $('ask-answer').className = ['harm', 'emergency', 'symptom'].includes(kind) ? 'urgent' : '';
+    const list = el('ul', {}, ...facts.map((fact) => el('li', {}, el('strong', {}, fact.name), el('span', {}, fact.text))));
+    const add = el('button', { type: 'button', onclick: () => { addNote(question); add.disabled = true; add.textContent = 'Added to For your doctor'; } }, 'Save this question for my doctor');
+    $('ask-answer').className = urgent ? 'urgent' : '';
     $('ask-answer').replaceChildren(
-      el('h4', {}, question),
-      facts.length ? el('ul', {}, ...facts.map((fact) => el('li', {}, el('strong', {}, fact.name), `: ${fact.text}`))) : '',
       el('p', {}, answer),
+      kind === 'list' || facts.length <= 3 ? list : el('details', {}, el('summary', {}, `See the ${facts.length} results used`), list),
       el('small', {}, kind === 'report' ? 'Written by AI from your report. Not medical advice.' : 'Standard reply from Body Atlas, not written by AI.'),
-      ['harm', 'emergency'].includes(kind) ? '' : add);
+      urgent ? '' : add);
+    $('ask-examples').hidden = true;
   }
 
   async function ask() {
@@ -44,6 +47,7 @@ export function createAskBox({ reportNow, confirm, addNote }) {
     if (!agreed) return;
     const mine = ++turn;
     $('ask-send').disabled = true;
+    $('ask-examples').hidden = true;
     $('ask-answer').className = '';
     $('ask-answer').replaceChildren(el('p', {}, 'MedGemma is reading your results...'));
     let said;
@@ -59,7 +63,12 @@ export function createAskBox({ reportNow, confirm, addNote }) {
     show(question, said);
   }
 
-  $('ask').hidden = false;
-  $('ask').onsubmit = (event) => { event.preventDefault(); ask(); };
+  $('ask-form').onsubmit = (event) => { event.preventDefault(); ask(); };
+  $('ask-question').onkeydown = (event) => {
+    if (event.key !== 'Enter' || event.shiftKey || event.isComposing) return;
+    event.preventDefault();
+    ask();
+  };
+  $('ask-question').oninput = () => { if (!$('ask-question').value && !$('ask-send').disabled) reset(); };
   return { reset };
 }
