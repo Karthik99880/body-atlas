@@ -62,3 +62,37 @@ test('only pictures sent to /read are accepted', async () => {
   assert.equal((await post(PNG, '/other')).status, 404);
   assert.equal((await post(Buffer.alloc(16 * 1024 * 1024))).status, 413);
 });
+
+const facts = [{ name: 'Haemoglobin', text: '9.8 g/dL, below the lab range (12-15)' }];
+const ask = (question, sent = facts) => post(JSON.stringify({ question, facts: sent }), '/ask');
+const says = (said) => { answer = { done_reason: 'stop', message: { content: JSON.stringify(said) } }; };
+
+test('a question is answered from the results sent with it', async () => {
+  says({ kind: 'report', tests: ['Haemoglobin', 'Not a test'], answer: 'Haemoglobin carries oxygen. Ask your doctor why it is low.' });
+  assert.deepEqual(await (await ask('What does my haemoglobin mean?')).json(), { kind: 'report', tests: ['Haemoglobin'], answer: 'Haemoglobin carries oxygen. Ask your doctor why it is low.' });
+  assert.match(asked.messages[1].content, /- Haemoglobin: 9\.8 g\/dL, below the lab range/);
+});
+
+test('emergencies never reach MedGemma, and its own warning is used too', async () => {
+  asked = null;
+  assert.equal((await (await ask('I have chest pain')).json()).kind, 'emergency');
+  assert.equal(asked, null);
+  says({ kind: 'emergency', tests: [], answer: 'Relax.' });
+  assert.match((await (await ask('I feel very odd')).json()).answer, /112/);
+});
+
+test('unsafe answers are replaced', async () => {
+  says({ kind: 'report', tests: ['Haemoglobin'], answer: 'Yours is 8.9 g/dL.' });
+  assert.equal((await (await ask('What is it?')).json()).kind, 'unsafe');
+  says({ kind: 'nonsense', tests: [], answer: 'Hello' });
+  assert.equal((await (await ask('What is it?')).json()).kind, 'unsafe');
+});
+
+test('bad questions are refused', async () => {
+  assert.equal((await post('hello', '/ask')).status, 400);
+  assert.equal((await ask('')).status, 400);
+  assert.equal((await ask('a'.repeat(301))).status, 400);
+  assert.equal((await ask('What is it?', [])).status, 400);
+  assert.equal((await ask('What is it?', Array(2000).fill({ name: 'Haemoglobin', text: 'x'.repeat(40) }))).status, 413);
+  assert.equal((await fetch(`http://127.0.0.1:${app.address().port}/ask`, { method: 'POST', body: '{}', headers: { Origin: 'https://example.com' } })).status, 403);
+});
