@@ -1,4 +1,4 @@
-import { factOf, fixedReply } from './ask.js';
+import { factOf, fixedReply, listReply } from './ask.js';
 import { $, el } from './dom.js';
 import { priorities } from './results.js';
 
@@ -22,9 +22,9 @@ export function createAskBox({ reportNow, confirm, addNote }) {
   }
 
   function show(question, { kind, answer, tests }) {
-    const facts = reportNow().results.filter((r) => tests.includes(r.name)).map(factOf);
+    const facts = tests.flatMap((name) => reportNow().results.filter((r) => r.name === name)).map(factOf);
     const add = el('button', { type: 'button', onclick: () => { addNote(question); add.disabled = true; add.textContent = 'Added to your notes'; } }, 'Add this question to my notes');
-    $('ask-answer').className = ['harm', 'emergency'].includes(kind) ? 'urgent' : '';
+    $('ask-answer').className = ['harm', 'emergency', 'symptom'].includes(kind) ? 'urgent' : '';
     $('ask-answer').replaceChildren(
       el('h4', {}, question),
       facts.length ? el('ul', {}, ...facts.map((fact) => el('li', {}, el('strong', {}, fact.name), `: ${fact.text}`))) : '',
@@ -36,7 +36,7 @@ export function createAskBox({ reportNow, confirm, addNote }) {
   async function ask() {
     const question = $('ask-question').value.trim();
     if (!question || $('ask-send').disabled) return;
-    const fixed = fixedReply(question);
+    const fixed = fixedReply(question) ?? listReply(question, reportNow().results);
     if (fixed) return show(question, fixed);
     agreed ||= await confirm('Send your question to MedGemma?',
       'Your question and the results in this report are sent to the Body Atlas server. They aren\'t saved there. Your saved name isn\'t sent, so please don\'t type names, phone numbers or addresses in a question.',

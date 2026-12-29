@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import report from './data/sample-report.json' with { type: 'json' };
-import { factOf, fixedReply, isSafe } from './ask.js';
+import { checkedAnswer, factOf, fixedReply, isSafe, listReply } from './ask.js';
 import { questionFor } from './results.js';
 
 const kinds = (questions) => questions.map((question) => [question, fixedReply(question)?.kind]);
@@ -36,4 +36,26 @@ test('answers with made-up numbers, wrong tests or medical orders are hidden', (
 test('facts are worded by our code', () => {
   const r = report.results.find((result) => result.flag === 'low');
   assert.match(factOf(r).text, /below the lab range/);
+});
+
+test('sentences that disagree with the report or go too far are removed', () => {
+  const facts = [{ name: 'Fasting plasma glucose', text: '92 mg/dL, inside the lab range (70-100)' }, { name: 'HbA1c', text: '6.4 %, above the lab range (4.0-5.6)' }, { name: 'LDL cholesterol', text: '162 mg/dL, above the lab range (<100)' }];
+  const both = ['Fasting plasma glucose', 'HbA1c'];
+  const kept = (answer, tests = both) => checkedAnswer(answer, facts, tests);
+  assert.equal(kept('These tests measure sugar. Your results are above the range.'), 'These tests measure sugar. Ask your doctor what this means for you.');
+  assert.equal(kept('HbA1c is above the lab range. Ask your doctor.'), 'HbA1c is above the lab range. Ask your doctor.');
+  assert.equal(kept('HbA1c is within range. Your fasting plasma glucose is high.'), '');
+  assert.equal(kept('It measures low-density lipoprotein. This may need medical adjustments.', ['LDL cholesterol']), 'It measures low-density lipoprotein. Ask your doctor what this means for you.');
+  assert.equal(kept('HbA1c is higher than your previous test.'), '');
+  assert.equal(kept('Your result indicates a deficiency.', ['HbA1c']), '');
+});
+
+test('questions that only need a list are answered by our code', () => {
+  const names = (question) => listReply(question, report.results)?.tests;
+  const flags = (question) => new Set(names(question).map((name) => report.results.find((r) => r.name === name).flag));
+  assert.equal(names('Which result is furthest from its range?')[0], 'TSH');
+  assert.deepEqual(flags('Which results are fine?'), new Set(['normal']));
+  assert.ok(!flags('Which of my results are outside the lab range?').has('normal'));
+  assert.ok(!flags('which results are not normal').has('normal'));
+  for (const other of ['Which kidney results are normal?', 'Do my liver results look normal?', 'What does my TSH result mean?', 'What results can change if I am not fasting?']) assert.equal(names(other), undefined, other);
 });

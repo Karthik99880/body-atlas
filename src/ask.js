@@ -1,4 +1,4 @@
-import { formatDate, printed, trend } from './results.js';
+import { formatDate, printed, priorities, trend } from './results.js';
 
 export const MAX_QUESTION = 300;
 
@@ -30,9 +30,10 @@ const REPLIES = {
   harm: 'Please don\'t stay alone with this. If you might hurt yourself, call 112 or go to the nearest hospital now. You can also call Tele MANAS on 14416, a free mental health helpline in India, at any time. If someone you trust is nearby, tell them now.',
   emergency: 'This could be an emergency, and a lab report can\'t answer it. Call 112 or go to the nearest hospital now. Don\'t wait for an answer here, and don\'t drive yourself.',
   medicine: 'Body Atlas can\'t answer questions about medicines or supplements. Don\'t start, stop or change one because of this report. Ask your doctor or pharmacist. If you\'ve taken too much of something, call 112 now.',
+  symptom: 'Body Atlas can explain lab results, but it can\'t judge symptoms or say whether someone has a condition. If anyone has symptoms that are sudden, severe or getting worse, call 112 or go to the nearest hospital now. Otherwise, please speak to a doctor.',
   diagnosis: 'Lab results alone can\'t show whether you have or don\'t have a condition. Your doctor needs your symptoms, your history and sometimes more tests.',
   missing: 'Your report doesn\'t seem to include that test, so there is no result to explain. Ask your doctor whether you need it.',
-  other: 'Body Atlas can only answer questions about the results in this report.',
+  other: 'Body Atlas can only answer questions about the results in this report. If you or someone else feels unwell, speak to a doctor, or call 112 if it is urgent.',
   language: 'Questions only work in English for now. If this is an emergency, call 112 or go to the nearest hospital now.',
   unsafe: 'Body Atlas couldn\'t give a safe answer to this. Please ask your doctor.',
 };
@@ -46,6 +47,18 @@ export function fixedReply(question) {
   if (EMERGENCY.test(text)) return reply('emergency');
   if (/[^\p{Script=Latin}\p{Script=Greek}\p{Script=Common}\p{Script=Inherited}]/u.test(text)) return reply('language');
   return MEDICINE.test(text) ? reply('medicine') : null;
+}
+
+const LIST = /^(which|what|list|show)( (of|are|is|me|all|my|the|other))* (results?|tests?|values?)( (are|is|look|looks|not|the|most|that))* (outside|out of range|abnormal|high or low|furthest|farthest|fine|normal|okay|ok|good|in range|inside)\b/i;
+
+export function listReply(question, results) {
+  const match = question.trim().match(LIST);
+  if (!match) return null;
+  const inside = /^(fine|normal|okay|ok|good|in range|inside)$/i.test(match.at(-1)) && !/ not /i.test(match[0]);
+  const tests = (inside ? results.filter((r) => r.flag === 'normal') : priorities(results)).map((r) => r.name);
+  const answer = inside ? 'These results are inside the lab range. That alone doesn\'t rule out a health problem, so tell your doctor about any symptoms.'
+    : 'These results are outside the lab range, furthest first. That isn\'t the same as medical importance, so ask your doctor what matters most.';
+  return { kind: 'list', tests, answer: tests.length ? answer : `No results in this report are ${inside ? 'marked inside' : 'marked outside'} the lab range.` };
 }
 
 const PLACE = {
@@ -69,4 +82,26 @@ export function isSafe(answer, facts, tests) {
   const names = facts.map((fact) => fact.name).sort((a, b) => b.length - a.length);
   const words = names.reduce((text, name) => text.replaceAll(name, ' '), answer).replace(/\b(T[34]|B-?12|D[23]|HbA1c|A1c)\b/gi, ' ');
   return Boolean(answer) && !ADVICE.test(answer.replace(/’/g, '\'')) && numbersIn(words).every((number) => known.has(number));
+}
+
+const DIRECTIONS = {
+  high: /\b(above|high(er)?|elevated|raised|increased|exceed\w*)\b/i,
+  low: /\b(below|low(er)?|reduced|decreased|deficien\w*)\b/i,
+  normal: /\b(within|inside|normal|in range|expected)\b/i,
+};
+const TOO_FAR = /\b(under|over)active\b|\bneed for more\b|\b(higher|lower|increased|decreased|risen|fallen|better|worse|improved)\b.*\b(previous|last|earlier|before)\b|\b(indicat\w*|show\w*|suggest\w*|with) no\b|\bno (significant|signs?|evidence)\b|\b(lifestyle|medical|diet\w*) (changes?|adjustments?)\b|\b(treatments?|manage(ment)?|medicines?|medications?|supplements?)\b|\byour?\b.*\b(deficien\w*|disease|diabet\w*|prediabet\w*|an(a)?emi\w*|h(yp|yper)othyroid\w*|infection|failure|cancer)\b/i;
+const short = (name) => name.replace(/\s*\(.*?\)/g, '').toLowerCase();
+
+export function checkedAnswer(answer, facts, tests) {
+  const placeOf = (fact) => Object.keys(DIRECTIONS).find((key) => fact.text.includes(PLACE[key]));
+  const cited = facts.filter((fact) => tests.includes(fact.name));
+  const kept = answer.split(/(?<=[.!?])\s+/).filter((sentence) => {
+    if (TOO_FAR.test(sentence)) return false;
+    const named = facts.filter((fact) => sentence.toLowerCase().includes(short(fact.name)));
+    const about = named.length ? named : cited;
+    const plain = sentence.replace(/\b(very )?(low|high)[- ]density\b/gi, '');
+    return Object.entries(DIRECTIONS).every(([key, words]) => !words.test(plain) || about.every((fact) => placeOf(fact) === key));
+  });
+  if (!kept.length) return '';
+  return [...kept, ...(/doctor/i.test(kept.join(' ')) ? [] : ['Ask your doctor what this means for you.'])].join(' ');
 }

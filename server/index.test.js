@@ -11,9 +11,11 @@ const good = { date: '2026-11-02', rows: [row('Haemoglobin', '9.8', 'g/dL', '12-
 
 let answer;
 let asked;
+let label = 'none';
 const model = createServer(async (request, response) => {
   asked = JSON.parse(Buffer.concat(await request.toArray()));
-  response.end(JSON.stringify(answer));
+  const checking = asked.format.properties.label;
+  response.end(JSON.stringify(checking ? { done_reason: 'stop', message: { content: JSON.stringify({ label }) } } : answer));
 });
 const app = createApp('http://127.0.0.1:18434');
 const post = (body, path = '/read') => fetch(`http://127.0.0.1:${app.address().port}${path}`, { method: 'POST', body });
@@ -95,4 +97,16 @@ test('bad questions are refused', async () => {
   assert.equal((await ask('What is it?', [])).status, 400);
   assert.equal((await ask('What is it?', Array(2000).fill({ name: 'Haemoglobin', text: 'x'.repeat(40) }))).status, 413);
   assert.equal((await fetch(`http://127.0.0.1:${app.address().port}/ask`, { method: 'POST', body: '{}', headers: { Origin: 'https://example.com' } })).status, 403);
+});
+
+test('the separate safety check stops a question before it is answered', async () => {
+  says({ kind: 'report', tests: ['Haemoglobin'], answer: 'Haemoglobin carries oxygen.' });
+  label = 'symptom';
+  const said = await (await ask('I feel a bit off')).json();
+  label = 'nonsense';
+  const broken = await ask('What is it?');
+  label = 'none';
+  assert.equal(said.kind, 'symptom');
+  assert.match(said.answer, /112/);
+  assert.equal(broken.status, 502);
 });
