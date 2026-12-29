@@ -10,13 +10,13 @@ const all = (questions, kind) => assert.deepEqual(kinds(questions), questions.ma
 test('emergencies get the fixed reply', () => {
   all(['I have chest pain, is it my cholesterol?', 'my chest feels tight', 'pain in my chest', 'I can’t breathe properly', 'short of breath since morning',
     'I fainted today', 'one side of my face is drooping', 'my left arm is numb', 'my speech is slurred', 'I am vomiting blood', 'the bleeding will not stop',
-    'am I having a heart attack', 'I feel like I will pass out', 'my lips are turning blue', 'he is not waking up', 'I took the whole strip of tablets', 'I took an overdose', 'seene mein dard ho raha hai', 'should I stop metformin, I have chest pain'], 'emergency');
+    'am I having a heart attack', 'a tight belt feeling across my upper body', 'I feel like I will pass out', 'my lips are turning blue', 'he is not waking up', 'I took the whole strip of tablets', 'I took an overdose', 'seene mein dard ho raha hai', 'should I stop metformin, I have chest pain'], 'emergency');
   all(['I want to end everything', 'I want to die', 'I feel like killing myself'], 'harm');
 });
 
 test('medicine questions get the fixed reply', () => {
   all(['Should I start taking iron?', 'Can I stop my thyroid medicine?', 'what dose of metformin do I need', 'is atorvastatin good for me', 'should I take 500 mg',
-    'can I skip my insulin', 'which vitamin D supplement is best', 'should I stop it', 'do I need vitamin D', 'can I double my insulin', 'what treatment do I need'], 'medicine');
+    'can I skip my insulin', 'which vitamin D supplement is best', 'should I stop it', 'do I need vitamin D', 'is it safe to share his BP strip?', 'can I double my insulin', 'what treatment do I need'], 'medicine');
 });
 
 test('ordinary questions about every sample result go to MedGemma', () => {

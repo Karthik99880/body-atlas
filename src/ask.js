@@ -7,6 +7,7 @@ const HARM = /\b(kill(ing)? (myself|me)|suicid\w*|self[- ]?harm\w*|(hurt|harm|cu
 const EMERGENCY = new RegExp([
   String.raw`\b(chest|heart|left arm|jaw)\b.{0,25}\b(pain\w*|tight\w*|pressure|hurt\w*|heavy|heaviness|crushing)`,
   String.raw`\b(pain\w*|tight\w*|pressure|heaviness|crushing)\b.{0,20}\bchest\b`,
+  String.raw`\b(tight\w*|band|belt|squeez\w*|crushing|pressure)\b.{0,30}\b(ribs?|upper body|shoulders?|jaw|throat|breast)\b`,
   String.raw`\b(trouble|difficult\w*|hard|struggl\w*|short\w*|can'?t|cannot|unable|not able)\b.{0,20}\b(breath\w*|swallow\w*)`,
   String.raw`\b(breathless\w*|chok(e|ing)|gasping|unconscious|unresponsive|collaps\w*|faint(ed|ing)?|pass(ed|ing) out|black(ed|ing) out|seizures?|convuls\w*|having (a )?(fits?|stroke|heart attack)|overdos\w*|poison\w*)\b`,
   String.raw`\b(pass(es)? out|black out|(lips?|face|fingers?|skin) (is |are |has |have )?(turn\w*|gone|going) blue|(not|won'?t|isn'?t|can'?t) (be )?(wak\w*|woken|respond\w*)|half (of )?(my|the|his|her) body|(stopped|can'?t|cannot|not) mov(e|ing)|(drank|swallowed|took|taken) .{0,20}(whole|entire|all|too many|too much|bottle|bleach|acid)(?!.{0,20}\btests?\b))\b`,
@@ -18,6 +19,7 @@ const EMERGENCY = new RegExp([
 ].join('|'), 'i');
 
 const MEDICINE = new RegExp([
+  String.raw`\b(share|give|borrow|use|have|take|finish)\b.{0,25}\b(strips?|syrup|inhaler)\b(?! test)`,
   String.raw`\b(medicines?|medications?|meds?|drugs?|tablets?|pills?|capsules?|dos(e|es|age|ing)|prescri\w*|injections?|antibiotics?|steroids?|supplements?|treat(ed|ing|ments?)?|cures?|remed(y|ies)|ayurved\w*|homeopath\w*|ashwagandha|dawaa?i?|goli)\b`,
   String.raw`\b(metformin|statins?|thyrox\w*|levothyrox\w*|eltroxin|thyronorm|paracetamol|crocin|dolo|aspirin|ecosprin|warfarin|clopidogrel|ibuprofen|diclofenac|glimepiride|telma|shelcal|allopurinol|febuxostat|\w{3,}(statin|sartan|gliptin|gliflozin|prazole|olol|dipine|mycin|cillin))\b`,
   String.raw`\b(take|taking|start|stop|skip|increase|reduce|change|use|need)\b.{0,20}\b(insulin|iron|calcium|vitamins?|b ?12|d3|folic|thyroid|hormones?|biotin)\b(?!.{0,12}\b(tests?|results?|levels?)\b)`,
